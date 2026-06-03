@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图5-5 静态点位稳定性曲线</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --grid: #e5e7eb;
+      --primary: #1d4ed8;
+      --secondary: #94a3b8;
+      --accent: #166534;
+      --panel: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif;
+    }
+
+    .page {
+      width: min(1120px, calc(100vw - 44px));
+      margin: 28px auto 34px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chart-frame {
+      border: 1px solid var(--line);
+      padding: 16px 20px 12px;
+      background: #ffffff;
+    }
+
+    .figure-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      font-family: inherit;
+    }
+
+    .note {
+      margin: 8px 6px 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .summary {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 15px 18px 16px;
+    }
+
+    .summary h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px 24px;
+      margin: 0;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dotted #dbe1e8;
+      padding-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .metric dt { color: var(--muted); }
+    .metric dd {
+      margin: 0;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .assessment {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.75;
+    }
+
+    .assessment strong { color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .page { width: calc(100vw - 24px); margin-top: 18px; }
+      .metrics { grid-template-columns: 1fr; }
+      h1 { font-size: 21px; }
+    }
+
+    @media print {
+      .page { width: 100%; margin: 0; }
+      .chart-frame, .summary { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>静态点位定位稳定性测试结果</h1>
+    <p class="subtitle">平面地面实验场景，P40_40 静态位置连续帧结果</p>
+
+    <section class="chart-frame" aria-label="静态点位稳定性曲线">
+      <h2 class="figure-title">图5-5 静态点位稳定性曲线</h2>
+      <svg id="chart" viewBox="0 0 1040 500" role="img" aria-label="显示位置误差与原始融合误差随帧序号变化曲线"></svg>
+      <p class="note">
+        注：实线为界面最终显示点相对真实位置的三维误差，虚线为融合输出原始位置误差。
+        本次为平面地面实验，按论文壁面坐标表达将第二表面坐标作为 Z 轴，Y=0 cm。
+      </p>
+    </section>
+
+    <section class="summary" aria-label="测试统计摘要">
+      <h2>静态点位测试统计摘要</h2>
+      <dl class="metrics" id="metrics"></dl>
+      <p class="assessment" id="assessment"></p>
+    </section>
+  </main>
+
+  <script>
+    const truePoint = { name: "P40_40", x: 40.0, y: 0.0, z: 40.0 };
+    const frames = [
+      { index: 1, time: "18:52:59", frameId: 216, display: [46.57, 0.0, 31.13], raw: [46.14, 0.0, 32.37], mode: "knn_dominant" },
+      { index: 2, time: "18:53:00", frameId: 217, display: [46.66, 0.0, 31.24], raw: [51.63, 0.0, 34.01], mode: "knn_dominant" },
+      { index: 3, time: "18:53:02", frameId: 218, display: [46.85, 0.0, 31.05], raw: [49.10, 0.0, 22.16], mode: "balanced_fusion" },
+      { index: 4, time: "18:53:03", frameId: 219, display: [48.23, 0.0, 31.12], raw: [68.97, 0.0, 37.24], mode: "knn_dominant" },
+      { index: 5, time: "18:53:05", frameId: 220, display: [50.25, 0.0, 31.72], raw: [50.20, 0.0, 37.79], mode: "knn_dominant" },
+      { index: 6, time: "18:53:07", frameId: 221, display: [50.59, 0.0, 32.23], raw: [45.50, 0.0, 36.84], mode: "knn_dominant" }
+    ];
+
+    function distance3(a, b) {
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+
+    function mean(values) {
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function std(values) {
+      const avg = mean(values);
+      return Math.sqrt(mean(values.map(value => (value - avg) ** 2)));
+    }
+
+    function f(value) {
+      return Number(value).toFixed(2);
+    }
+
+    const truth = [truePoint.x, truePoint.y, truePoint.z];
+    const displayErrors = frames.map(frame => distance3(frame.display, truth));
+    const rawErrors = frames.map(frame => distance3(frame.raw, truth));
+    const displayMean = [
+      mean(frames.map(frame => frame.display[0])),
+      mean(frames.map(frame => frame.display[1])),
+      mean(frames.map(frame => frame.display[2]))
+    ];
+    const displayJumps = frames.slice(1).map((frame, index) => distance3(frame.display, frames[index].display));
+    const modes = frames.reduce((counts, frame) => {
+      counts[frame.mode] = (counts[frame.mode] || 0) + 1;
+      return counts;
+    }, {});
+    const mainMode = Object.entries(modes).sort((a, b) => b[1] - a[1])[0][0];
+    const errorMean = mean(displayErrors);
+    const errorMin = Math.min(...displayErrors);
+    const errorMax = Math.max(...displayErrors);
+    const errorStd = std(displayErrors);
+    const maxJump = Math.max(...displayJumps);
+
+    const svg = document.getElementById("chart");
+    const ns = "http://www.w3.org/2000/svg";
+    const width = 1040;
+    const height = 500;
+    const margin = { top: 42, right: 52, bottom: 66, left: 82 };
+    const innerW = width - margin.left - margin.right;
+    const innerH = height - margin.top - margin.bottom;
+    const allErrors = displayErrors.concat(rawErrors);
+    const yMax = Math.max(15, Math.ceil((Math.max(...allErrors) + 2) / 5) * 5);
+
+    function node(name, attrs = {}, text = "") {
+      const element = document.createElementNS(ns, name);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+      if (text) element.textContent = text;
+      svg.appendChild(element);
+      return element;
+    }
+
+    function xScale(index) {
+      return margin.left + (index - 1) * (innerW / (frames.length - 1));
+    }
+
+    function yScale(value) {
+      return margin.top + innerH - (value / yMax) * innerH;
+    }
+
+    node("rect", { x: margin.left, y: margin.top, width: innerW, height: innerH, fill: "#ffffff" });
+    const tickStep = yMax <= 20 ? 5 : 5;
+    for (let value = 0; value <= yMax; value += tickStep) {
+      const y = yScale(value);
+      node("line", { x1: margin.left, y1: y, x2: margin.left + innerW, y2: y, stroke: "#e5e7eb", "stroke-width": 1 });
+      node("text", { x: margin.left - 12, y: y + 5, "text-anchor": "end", "font-size": 13, fill: "#374151" }, value.toString());
+    }
+    frames.forEach(frame => {
+      const x = xScale(frame.index);
+      node("line", { x1: x, y1: margin.top + innerH, x2: x, y2: margin.top + innerH + 6, stroke: "#111827", "stroke-width": 1 });
+      node("text", { x: x, y: margin.top + innerH + 26, "text-anchor": "middle", "font-size": 13, fill: "#374151" }, frame.index.toString());
+    });
+
+    node("line", { x1: margin.left, y1: margin.top + innerH, x2: margin.left + innerW, y2: margin.top + innerH, stroke: "#111827", "stroke-width": 1.5 });
+    node("line", { x1: margin.left, y1: margin.top, x2: margin.left, y2: margin.top + innerH, stroke: "#111827", "stroke-width": 1.5 });
+    node("text", { x: margin.left + innerW / 2, y: height - 18, "text-anchor": "middle", "font-size": 15, fill: "#111827" }, "帧序号");
+    node("text", { x: 21, y: margin.top + innerH / 2, "text-anchor": "middle", "font-size": 15, fill: "#111827", transform: `rotate(-90 21 ${margin.top + innerH / 2})` }, "三维误差 / cm");
+
+    function pathFor(values) {
+      return values.map((value, index) => `${index === 0 ? "M" : "L"} ${xScale(index + 1)} ${yScale(value)}`).join(" ");
+    }
+
+    node("path", {
+      d: pathFor(rawErrors),
+      fill: "none",
+      stroke: "#94a3b8",
+      "stroke-width": 2.2,
+      "stroke-dasharray": "7 5"
+    });
+    node("path", {
+      d: pathFor(displayErrors),
+      fill: "none",
+      stroke: "#1d4ed8",
+      "stroke-width": 3
+    });
+
+    displayErrors.forEach((value, index) => {
+      node("circle", { cx: xScale(index + 1), cy: yScale(value), r: 4.3, fill: "#1d4ed8", stroke: "#ffffff", "stroke-width": 1.3 });
+      node("text", { x: xScale(index + 1), y: yScale(value) - 12, "text-anchor": "middle", "font-size": 12, fill: "#1d4ed8" }, f(value));
+    });
+    rawErrors.forEach((value, index) => {
+      node("circle", { cx: xScale(index + 1), cy: yScale(value), r: 3.2, fill: "#ffffff", stroke: "#94a3b8", "stroke-width": 1.5 });
+    });
+
+    const legendX = margin.left + 22;
+    const legendY = margin.top + 18;
+    node("line", { x1: legendX, y1: legendY, x2: legendX + 34, y2: legendY, stroke: "#1d4ed8", "stroke-width": 3 });
+    node("circle", { cx: legendX + 17, cy: legendY, r: 3.8, fill: "#1d4ed8" });
+    node("text", { x: legendX + 44, y: legendY + 5, "font-size": 13, fill: "#111827" }, "最终显示位置误差");
+    node("line", { x1: legendX + 184, y1: legendY, x2: legendX + 218, y2: legendY, stroke: "#94a3b8", "stroke-width": 2.2, "stroke-dasharray": "7 5" });
+    node("text", { x: legendX + 228, y: legendY + 5, "font-size": 13, fill: "#111827" }, "原始融合结果误差（对照）");
+
+    const metrics = [
+      ["测试点名称", truePoint.name],
+      ["真实坐标", `(${f(truePoint.x)}, ${f(truePoint.y)}, ${f(truePoint.z)}) cm`],
+      ["解析帧数", `${frames.length} 帧`],
+      ["显示均值坐标", `(${f(displayMean[0])}, ${f(displayMean[1])}, ${f(displayMean[2])}) cm`],
+      ["三维均值误差", `${f(errorMean)} cm`],
+      ["最大误差", `${f(errorMax)} cm`],
+      ["最小误差", `${f(errorMin)} cm`],
+      ["误差标准差", `${f(errorStd)} cm`],
+      ["最大相邻跳变", `${f(maxJump)} cm`],
+      ["主要融合模式", `${mainMode} (${modes[mainMode]}/${frames.length} 帧)`]
+    ];
+    const metricsNode = document.getElementById("metrics");
+    metrics.forEach(([label, value]) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "metric";
+      wrapper.innerHTML = `<dt>${label}</dt><dd>${value}</dd>`;
+      metricsNode.appendChild(wrapper);
+    });
+
+    document.getElementById("assessment").innerHTML =
+      `结果说明：该静态测试点最近 <strong>${frames.length}</strong> 帧的最终显示误差均值为 ` +
+      `<strong>${f(errorMean)} cm</strong>，误差范围为 ${f(errorMin)}~${f(errorMax)} cm，` +
+      `最大相邻显示跳变为 ${f(maxJump)} cm。界面导出判定为“稳定”，` +
+      `且主要采用 <strong>${mainMode}</strong> 融合模式。`;
+  </script>
+</body>
+</html>

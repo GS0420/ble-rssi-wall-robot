@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>通信与数据帧流程图-扁平版</title>
+  <style>
+    :root {
+      --ink: #191919;
+      --muted: #666b76;
+      --red: #a1242c;
+      --red-soft: #fbedef;
+      --blue: #315fbd;
+      --blue-soft: #eef4ff;
+      --green: #1f8a64;
+      --green-soft: #ecf8f3;
+      --line: #d8dbe2;
+      --gray: #7a808c;
+      --gray-soft: #f6f7f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .stage {
+      width: min(96vw, 1320px);
+      aspect-ratio: 16 / 6.2;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .node-title {
+      font-size: 21px;
+      font-weight: 800;
+      fill: var(--ink);
+    }
+
+    .node-sub {
+      font-size: 14px;
+      fill: var(--muted);
+    }
+
+    .label {
+      font-size: 15px;
+      font-weight: 700;
+      fill: var(--red);
+    }
+
+    .tiny {
+      font-size: 12px;
+      fill: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="通信与数据帧处理流程图扁平版">
+    <svg viewBox="0 0 1600 620" role="img" aria-label="通信链路与数据帧处理流程">
+      <defs>
+        <marker id="arrow-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M2 2 L10 6 L2 10 Z" fill="#315fbd"></path>
+        </marker>
+        <marker id="arrow-green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M2 2 L10 6 L2 10 Z" fill="#1f8a64"></path>
+        </marker>
+        <marker id="arrow-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M2 2 L10 6 L2 10 Z" fill="#a1242c"></path>
+        </marker>
+        <marker id="arrow-gray" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M2 2 L10 6 L2 10 Z" fill="#7a808c"></path>
+        </marker>
+        <filter id="shadow" x="-15%" y="-20%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#111827" flood-opacity="0.10"></feDropShadow>
+        </filter>
+      </defs>
+
+      <!-- soft background lanes -->
+      <rect x="48" y="54" width="1504" height="132" rx="20" fill="#f8fbff" stroke="#e4ecfb"></rect>
+      <rect x="48" y="236" width="1504" height="148" rx="20" fill="#f6fcf9" stroke="#d9f0e5"></rect>
+      <rect x="48" y="430" width="1504" height="112" rx="20" fill="#fff7f7" stroke="#efd7da"></rect>
+
+      <text x="76" y="84" class="label">通信采集链路</text>
+      <text x="76" y="266" class="label">RSSI 定位主链路</text>
+      <text x="76" y="460" class="label">POS3 直接显示旁路</text>
+
+      <!-- top communication chain -->
+      <g filter="url(#shadow)">
+        <rect x="96" y="102" width="188" height="64" rx="13" fill="#ffffff" stroke="#cfd9ea" stroke-width="2"></rect>
+        <text x="190" y="129" text-anchor="middle" class="node-title">蓝牙信标</text>
+        <text x="190" y="152" text-anchor="middle" class="node-sub">A1-A4 广播信号</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="348" y="102" width="220" height="64" rx="13" fill="#ffffff" stroke="#cfd9ea" stroke-width="2"></rect>
+        <text x="458" y="129" text-anchor="middle" class="node-title">STM32 / 蓝牙模块</text>
+        <text x="458" y="152" text-anchor="middle" class="node-sub">扫描 RSSI 并打包</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="632" y="102" width="188" height="64" rx="13" fill="#ffffff" stroke="#cfd9ea" stroke-width="2"></rect>
+        <text x="726" y="129" text-anchor="middle" class="node-title">串口数据流</text>
+        <text x="726" y="152" text-anchor="middle" class="node-sub">RSSI3 / RSSI4 / POS3</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="884" y="102" width="206" height="64" rx="13" fill="#ffffff" stroke="#cfd9ea" stroke-width="2"></rect>
+        <text x="987" y="129" text-anchor="middle" class="node-title">Python 上位机</text>
+        <text x="987" y="152" text-anchor="middle" class="node-sub">接收、缓存、分发</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="1154" y="102" width="214" height="64" rx="13" fill="#ffffff" stroke="#cfd9ea" stroke-width="2"></rect>
+        <text x="1261" y="129" text-anchor="middle" class="node-title">协议解析模块</text>
+        <text x="1261" y="152" text-anchor="middle" class="node-sub">识别帧类型与字段</text>
+      </g>
+
+      <path d="M284 134 H340" stroke="#315fbd" stroke-width="4" fill="none" marker-end="url(#arrow-blue)"></path>
+      <path d="M568 134 H624" stroke="#315fbd" stroke-width="4" fill="none" marker-end="url(#arrow-blue)"></path>
+      <path d="M820 134 H876" stroke="#315fbd" stroke-width="4" fill="none" marker-end="url(#arrow-blue)"></path>
+      <path d="M1090 134 H1146" stroke="#315fbd" stroke-width="4" fill="none" marker-end="url(#arrow-blue)"></path>
+
+      <!-- RSSI branch -->
+      <g filter="url(#shadow)">
+        <rect x="170" y="294" width="210" height="58" rx="13" fill="#ffffff" stroke="#bee7d5" stroke-width="2"></rect>
+        <text x="275" y="318" text-anchor="middle" class="node-title">RSSI3 / RSSI4</text>
+        <text x="275" y="339" text-anchor="middle" class="node-sub">RSSI 数据输入帧</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="462" y="294" width="196" height="58" rx="13" fill="#ffffff" stroke="#bee7d5" stroke-width="2"></rect>
+        <text x="560" y="318" text-anchor="middle" class="node-title">定位计算</text>
+        <text x="560" y="339" text-anchor="middle" class="node-sub">距离估计 / KNN</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="740" y="294" width="226" height="58" rx="13" fill="#ffffff" stroke="#bee7d5" stroke-width="2"></rect>
+        <text x="853" y="318" text-anchor="middle" class="node-title">融合与修正</text>
+        <text x="853" y="339" text-anchor="middle" class="node-sub">几何 / WCL / 残差</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="1048" y="294" width="190" height="58" rx="13" fill="#ffffff" stroke="#bee7d5" stroke-width="2"></rect>
+        <text x="1143" y="318" text-anchor="middle" class="node-title">滤波与兜底</text>
+        <text x="1143" y="339" text-anchor="middle" class="node-sub">EMA / fallback</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="1320" y="294" width="188" height="58" rx="13" fill="#ffffff" stroke="#bee7d5" stroke-width="2"></rect>
+        <text x="1414" y="318" text-anchor="middle" class="node-title">显示与轨迹</text>
+        <text x="1414" y="339" text-anchor="middle" class="node-sub">红点 / 历史轨迹</text>
+      </g>
+
+      <path d="M1261 166 C1261 226 275 214 275 287" stroke="#1f8a64" stroke-width="4" fill="none" marker-end="url(#arrow-green)"></path>
+      <path d="M380 323 H454" stroke="#1f8a64" stroke-width="4" fill="none" marker-end="url(#arrow-green)"></path>
+      <path d="M658 323 H732" stroke="#1f8a64" stroke-width="4" fill="none" marker-end="url(#arrow-green)"></path>
+      <path d="M966 323 H1040" stroke="#1f8a64" stroke-width="4" fill="none" marker-end="url(#arrow-green)"></path>
+      <path d="M1238 323 H1312" stroke="#1f8a64" stroke-width="4" fill="none" marker-end="url(#arrow-green)"></path>
+
+      <!-- POS3 branch -->
+      <g filter="url(#shadow)">
+        <rect x="346" y="476" width="182" height="50" rx="12" fill="#ffffff" stroke="#e7bdc2" stroke-width="2"></rect>
+        <text x="437" y="497" text-anchor="middle" class="node-title">POS3</text>
+        <text x="437" y="516" text-anchor="middle" class="node-sub">坐标结果帧</text>
+      </g>
+
+      <g filter="url(#shadow)">
+        <rect x="670" y="476" width="218" height="50" rx="12" fill="#ffffff" stroke="#e7bdc2" stroke-width="2"></rect>
+        <text x="779" y="499" text-anchor="middle" class="node-title">直接坐标解析</text>
+        <text x="779" y="518" text-anchor="middle" class="node-sub">不进入 RSSI 解算</text>
+      </g>
+
+      <path d="M1261 166 C1261 440 437 404 437 469" stroke="#a1242c" stroke-width="4" fill="none" marker-end="url(#arrow-red)"></path>
+      <path d="M528 501 H662" stroke="#a1242c" stroke-width="4" fill="none" marker-end="url(#arrow-red)"></path>
+      <path d="M888 501 C1080 501 1260 377 1340 350" stroke="#a1242c" stroke-width="4" fill="none" marker-end="url(#arrow-red)"></path>
+
+      <!-- diagnostics as compact side strip -->
+      <g filter="url(#shadow)">
+        <rect x="1392" y="92" width="120" height="84" rx="13" fill="#ffffff" stroke="#d8dbe2" stroke-width="2"></rect>
+        <text x="1452" y="124" text-anchor="middle" class="node-title">诊断</text>
+        <text x="1452" y="147" text-anchor="middle" class="node-sub">日志/异常</text>
+      </g>
+
+      <path d="M1090 120 C1210 82 1334 86 1384 115" stroke="#7a808c" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"></path>
+      <path d="M1261 102 C1300 82 1350 82 1384 110" stroke="#7a808c" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"></path>
+      <path d="M1414 294 C1488 248 1494 204 1468 180" stroke="#7a808c" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"></path>
+
+      <!-- explanatory line -->
+      <text x="176" y="379" class="tiny">RSSI3：三信标兼容流程；RSSI4：当前四信标主实验流程</text>
+      <text x="346" y="553" class="tiny">POS3：用于前期显示验证或外部坐标接口，不作为 RSSI 定位主算法</text>
+    </svg>
+  </main>
+</body>
+</html>

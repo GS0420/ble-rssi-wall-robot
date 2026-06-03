@@ -1,0 +1,221 @@
+﻿毕业设计补充材料清单
+生成时间：2026-06-02 13:23:11
+项目目录：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1
+补充材料目录：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\补充材料_最终提交_20260602_132310
+
+一、纳入文件清单
+
+【01_程序源代码】
+- make_paper_static_test_figures.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\make_paper_static_test_figures.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-27 19:05:17；大小：13340 bytes
+- rssi3_3d_monitor.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-28 16:24:45；大小：735781 bytes
+- rssi3_algorithm_audit.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_algorithm_audit.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-19 01:40:51；大小：26224 bytes
+- rssi3_position_error_audit.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_position_error_audit.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-19 04:37:44；大小：18937 bytes
+- rssi3_rssi_sanity_audit.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_rssi_sanity_audit.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-21 01:07:34；大小：15962 bytes
+- rssi3_selftest.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_selftest.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-16 23:21:02；大小：8859 bytes
+- rssi3_serial_health.py
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_serial_health.py
+  纳入原因：最终上位机程序或用于自测、审计、论文图表生成的正式辅助脚本
+  修改时间：2026-05-16 23:34:04；大小：8067 bytes
+
+【02_运行配置与数据文件】
+- calibration_samples.csv
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples.csv
+  纳入原因：当前运行配置、定位标定样本或 RSSI 距离标定核心数据文件
+  修改时间：2026-05-28 08:28:38；大小：339300 bytes
+- rssi_distance_calibration.csv
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration.csv
+  纳入原因：当前运行配置、定位标定样本或 RSSI 距离标定核心数据文件
+  修改时间：2026-05-21 23:57:28；大小：44951 bytes
+- rssi_distance_calibration_raw.csv
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_raw.csv
+  纳入原因：当前运行配置、定位标定样本或 RSSI 距离标定核心数据文件
+  修改时间：2026-05-21 23:57:28；大小：284059 bytes
+- rssi_distance_model_suggestions.json
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_model_suggestions.json
+  纳入原因：当前运行配置、定位标定样本或 RSSI 距离标定核心数据文件
+  修改时间：2026-05-21 06:19:56；大小：1326 bytes
+- rssi3_config.json
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_config.json
+  纳入原因：当前运行配置、定位标定样本或 RSSI 距离标定核心数据文件
+  修改时间：2026-05-28 15:21:48；大小：1763 bytes
+
+【03_实验数据与测试记录】
+- experiment_summary.txt
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\experiment_summary.txt
+  纳入原因：定位运行日志或实验摘要记录
+  修改时间：2026-05-21 01:28:06；大小：1131 bytes
+- rssi3_position_log.csv
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_position_log.csv
+  纳入原因：定位运行日志或实验摘要记录
+  修改时间：2026-05-28 15:43:25；大小：61869 bytes
+- serial_health_COM8_20260517_133341.csv
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\serial_health_COM8_20260517_133341.csv
+  纳入原因：最新串口健康检查记录，便于复查通信状态
+  修改时间：2026-05-17 13:36:43；大小：129551 bytes
+- serial_health_COM8_20260517_133341.log
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\serial_health_COM8_20260517_133341.log
+  纳入原因：最新串口健康检查记录，便于复查通信状态
+  修改时间：2026-05-17 13:36:43；大小：108538 bytes
+
+【04_论文图表与截图】
+- fig5_5_static_stability_curve.html
+  来源：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\fig5_5_static_stability_curve.html
+  纳入原因：论文第 5 章相关图表 HTML
+  修改时间：2026-05-27 19:43:58；大小：11310 bytes
+- paper_static_test_A1_to_A4.html
+  来源：D:\文件\毕设\代码\新建文件夹\paper_static_test_A1_to_A4.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-28 08:30:54；大小：18072 bytes
+- ppt_calibration_records_manager_annotated.html
+  来源：D:\文件\毕设\代码\新建文件夹\ppt_calibration_records_manager_annotated.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-28 17:12:13；大小：8126 bytes
+- ppt_data_frame_flowchart.html
+  来源：D:\文件\毕设\代码\新建文件夹\ppt_data_frame_flowchart.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-28 13:10:50；大小：12231 bytes
+- ppt_data_frame_flowchart_compact.html
+  来源：D:\文件\毕设\代码\新建文件夹\ppt_data_frame_flowchart_compact.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-28 14:43:31；大小：10142 bytes
+- ppt_host_main_interface_annotated.html
+  来源：D:\文件\毕设\代码\新建文件夹\ppt_host_main_interface_annotated.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-28 15:10:09；大小：4741 bytes
+- rssi_algorithm_defense_deck.html
+  来源：D:\文件\毕设\代码\新建文件夹\rssi_algorithm_defense_deck.html
+  纳入原因：答辩 PPT 或论文展示用正式 HTML 图表/标注页
+  修改时间：2026-05-29 00:25:22；大小：84857 bytes
+
+【05_硬件与系统说明】
+未找到或未纳入。
+
+【06_其他说明文件】
+- paper_review_source.docx
+  来源：D:\文件\毕设\代码\新建文件夹\paper_review_source.docx
+  纳入原因：答辩制作或论文审查相关备查材料
+  修改时间：2026-05-23 05:24:03；大小：76430 bytes
+- PPT_答辩制作_工作移交.md
+  来源：D:\文件\毕设\代码\新建文件夹\PPT_答辩制作_工作移交.md
+  纳入原因：答辩制作或论文审查相关备查材料
+  修改时间：2026-05-29 00:46:24；大小：6272 bytes
+
+二、缺失材料提示
+- [03_实验数据与测试记录] 未找到目录：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\thesis_test_exports
+- [03_实验数据与测试记录] 未找到目录：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\paper_static_tests
+- [04_论文图表与截图] 未找到目录：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\paper_figures
+- [05_硬件与系统说明] 未找到：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\README.md
+- [05_硬件与系统说明] 未找到：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\readme.md
+- [05_硬件与系统说明] 未找到：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\运行说明.txt
+- [05_硬件与系统说明] 未找到：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\系统说明.txt
+- [05_硬件与系统说明] 未找到：D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\硬件说明.txt
+
+三、明显旧版/备份/临时文件排除说明
+共识别并排除 137 个明显旧版、备份或临时文件。以下列出前 80 个示例：
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_delete_20260519_010503.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_delete_20260519_012111.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_delete_20260519_012115.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_delete_20260519_012118.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_delete_20260525_065113.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_residual_schema_20260516_163713.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_before_scene_profile_filter.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\calibration_samples_old_raw3d_20260518_024353.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_035605.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053927.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053929.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053937.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053939.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053941.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053945.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053947.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053949.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053951.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053953.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053956.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_053958.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_054924.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_093824.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_194316.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_194320.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_215738.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_delete_20260521_221457.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_schema_20260521_093511.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_before_schema_20260521_230004.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_raw_before_delete_20260521_194316.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_raw_before_delete_20260521_194320.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_raw_before_delete_20260521_215738.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi_distance_calibration_raw_before_delete_20260521_221457.csv；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_3d_locator_sanity_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_a4_config_ui_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_a4_status_display_unify.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_adaptive_knn_fusion_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_algorithm_ui_cleanup.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_anchor_live_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_anchor_xyz_model.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_batch_anchor_distance_calibration.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_batch_anchor_ui_logic_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_button_behavior_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_baseline_quality_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_fusion_text_cleanup.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_info_simplify.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_manager_compact_view.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_manager_delete_ui_polish.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_manager_ui_polish.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_page_info_architecture.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_record_grouping_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_records_manager.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_records_window_resize_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_residual_baseline_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_sample_health_manager.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_ui_wording_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_wizard_ui.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_calibration_workflow_feedback.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_camera_controller.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_config_lifecycle_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_connection_lifecycle_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_copy_diagnostics_button.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_corr_base_align_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_dbg_log_throttle.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_calibration_aggregate_view.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_calibration_copy_detail.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_calibration_wording_cleanup.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_calibration_workflow_ui.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_distribution_representative.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_model_calibration_ui.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_pooled_raw_aggregation.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_raw_frame_save.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_record_manager_window.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_distance_valid_raw_count_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_emergency_scroll_restore.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_final_fusion_default.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_fusion_3d_confidence.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_fusion_knn_candidate_fix.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_fusion_rssi_locator.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+- D:\文件\毕设\代码\codex\24_ATK_MW579_三信标连续扫描状态机协议版\04_Python上位机界面V1\rssi3_3d_monitor_before_fusion_surface_quality_gate.py；原因：文件名包含 before/backup/old/删除前/临时等备份或旧版含义
+……另有 57 个类似文件未逐项展开。
+
+四、分类数量统计
+- 01_程序源代码：7 个文件
+- 02_运行配置与数据文件：5 个文件
+- 03_实验数据与测试记录：4 个文件
+- 04_论文图表与截图：7 个文件
+- 05_硬件与系统说明：0 个文件
+- 06_其他说明文件：2 个文件

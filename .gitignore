@@ -1,0 +1,16 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+*.log.tmp
+*.tmp
+*.bak
+*.backup
+*_before_*
+*before_delete*
+*before_schema*
+*old*
+*旧*
+*临时*
+*草稿*
+.DS_Store
+Thumbs.db

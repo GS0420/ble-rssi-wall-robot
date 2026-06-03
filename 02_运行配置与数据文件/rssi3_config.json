@@ -1,0 +1,89 @@
+{
+  "surface": {
+    "model": "plane",
+    "area_type": "平面地面实验"
+  },
+  "wall": {
+    "width_cm": 80.0,
+    "height_cm": 80.0,
+    "display_y_cm": 80.0
+  },
+  "anchors": [
+    {
+      "name": "A1",
+      "mac": "6CE4A400C9A7",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "enabled": true
+    },
+    {
+      "name": "A2",
+      "mac": "6CE4A400C9D1",
+      "x": 0.0,
+      "y": 80.0,
+      "z": 0.0,
+      "enabled": true
+    },
+    {
+      "name": "A3",
+      "mac": "18690AE10ACB",
+      "x": 80.0,
+      "y": 0.0,
+      "z": 0.0,
+      "enabled": true
+    },
+    {
+      "name": "A4",
+      "mac": "BA5E",
+      "x": 80.0,
+      "y": 80.0,
+      "z": 0.0,
+      "enabled": true
+    }
+  ],
+  "filter": {
+    "position_ema_alpha": 0.35,
+    "track_break_distance_cm": 180
+  },
+  "display": {
+    "smoothing_level": "medium"
+  },
+  "knn": {
+    "k": 3,
+    "min_samples": 3
+  },
+  "rssi_distance_model": {
+    "mode": "per_anchor",
+    "description": "Empirical/effective RSSI distance parameters fitted from current calibration samples; not physical 1m TX power.",
+    "default": {
+      "rssi_at_1m": -48.0,
+      "path_loss_n": 2.2,
+      "min_distance_cm": 10.0,
+      "max_distance_cm": 500.0
+    },
+    "anchors": {
+      "A1": {
+        "rssi_at_1m": -74.75,
+        "path_loss_n": 1.97
+      },
+      "A2": {
+        "rssi_at_1m": -75.02,
+        "path_loss_n": 3.23
+      },
+      "A3": {
+        "rssi_at_1m": -81.58,
+        "path_loss_n": 2.82
+      },
+      "A4": {
+        "rssi_at_1m": -75.91,
+        "path_loss_n": 4.1
+      }
+    }
+  },
+  "defaults": {
+    "source": "serial_usb",
+    "algorithm": "fusion_rssi",
+    "port": "COM6"
+  }
+}

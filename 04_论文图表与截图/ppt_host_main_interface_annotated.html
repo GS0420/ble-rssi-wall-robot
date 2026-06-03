@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>上位机主界面标注图</title>
+  <style>
+    :root {
+      --red: #a1242c;
+      --red-soft: #fff1f2;
+      --ink: #18181b;
+      --muted: #626a78;
+      --line: #d8dde7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .stage {
+      position: relative;
+      width: min(96vw, 1320px);
+      aspect-ratio: 16 / 6.35;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .screenshot-frame {
+      position: absolute;
+      left: 315px;
+      top: 38px;
+      width: 690px;
+      height: 410px;
+      border: 2px solid #d9dde5;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .screenshot-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      object-position: center center;
+    }
+
+    .callout {
+      position: absolute;
+      width: 186px;
+      min-height: 70px;
+      padding: 10px 12px 10px 42px;
+      border: 1.5px solid #e3c3c7;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 7px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .callout span {
+      display: block;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .c1 { left: 24px; top: 48px; }
+    .c2 { left: 24px; top: 158px; }
+    .c3 { right: 24px; top: 88px; }
+    .c4 { left: 506px; bottom: 0; }
+    .c5 { right: 24px; bottom: 34px; width: 210px; }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="上位机主界面 PPT 标注图">
+    <div class="screenshot-frame">
+      <img src="file:///D:/%E7%94%B5%E8%84%91%E7%AE%A1%E5%AE%B6%E8%BF%81%E7%A7%BB%E6%96%87%E4%BB%B6/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/56268fbc7e1f95eeeda9300550c9717c.png" alt="BLE RSSI 上位机主界面截图" />
+    </div>
+
+    <div class="callout c1">
+      <i class="badge">①</i>
+      <strong>实时运行状态</strong>
+      <span>显示当前模式、数据来源、连接状态、当前位置与定位质量。</span>
+    </div>
+
+    <div class="callout c2">
+      <i class="badge">②</i>
+      <strong>功能导航入口</strong>
+      <span>覆盖实验设置、蓝牙定位、标定修正和开发者调试等功能。</span>
+    </div>
+
+    <div class="callout c3">
+      <i class="badge">③</i>
+      <strong>蓝牙串口接收</strong>
+      <span>选择 COM 口并接收 STM32 发送的 RSSI4 数据帧。</span>
+    </div>
+
+    <div class="callout c4">
+      <i class="badge">④</i>
+      <strong>准三维定位显示</strong>
+      <span>展示信标位置、当前定位点、历史轨迹与实验空间。</span>
+    </div>
+
+    <div class="callout c5">
+      <i class="badge">⑤</i>
+      <strong>状态诊断与日志</strong>
+      <span>实时显示 A1-A4 信号状态、异常提示和调试操作。</span>
+    </div>
+
+    <svg viewBox="0 0 1320 524" aria-hidden="true">
+      <defs>
+        <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M2 2 L10 6 L2 10 Z" fill="#a1242c"></path>
+        </marker>
+      </defs>
+      <path d="M210 82 C330 80 440 86 514 90" fill="none" stroke="#a1242c" stroke-width="2.4" marker-end="url(#arrow)"></path>
+      <path d="M210 196 C255 182 286 172 322 160" fill="none" stroke="#a1242c" stroke-width="2.4" marker-end="url(#arrow)"></path>
+      <path d="M1110 158 C1065 153 1025 151 1002 151" fill="none" stroke="#a1242c" stroke-width="2.4" marker-end="url(#arrow)"></path>
+      <path d="M620 428 C613 390 617 332 650 250" fill="none" stroke="#a1242c" stroke-width="2.4" marker-end="url(#arrow)"></path>
+      <path d="M1100 402 C1052 368 1012 330 984 276" fill="none" stroke="#a1242c" stroke-width="2.4" marker-end="url(#arrow)"></path>
+    </svg>
+  </main>
+</body>
+</html>

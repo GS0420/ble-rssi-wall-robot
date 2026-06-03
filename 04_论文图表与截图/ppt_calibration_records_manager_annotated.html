@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>校准记录管理标注图</title>
+  <style>
+    :root {
+      --red: #9f242b;
+      --ink: #111;
+      --muted: #5e6c7a;
+      --line: #aeb6bf;
+      --panel: #f2f2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e9e9e9;
+      font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif;
+      color: var(--ink);
+    }
+    .stage {
+      position: relative;
+      width: 1180px;
+      height: 640px;
+      margin: 24px auto;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 2px 9px rgba(0,0,0,.16);
+    }
+
+    /* 中间只保留“校准记录管理”窗口本体 */
+    .mock {
+      position: absolute;
+      left: 170px;
+      top: 50px;
+      width: 840px;
+      height: 540px;
+      border: 1px solid #b8b8b8;
+      background: #f4f4f4;
+      box-shadow: 0 1px 5px rgba(0,0,0,.18);
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+    }
+    .titlebar {
+      height: 34px;
+      background: #fafafa;
+      border-bottom: 1px solid #dedede;
+      padding: 7px 12px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .content {
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+    .summary {
+      color: #315a86;
+      font-weight: 700;
+      margin-bottom: 14px;
+      white-space: nowrap;
+    }
+    .detail-btn {
+      position: absolute;
+      right: 15px;
+      top: 54px;
+      border: 1px solid #8e8e8e;
+      padding: 7px 12px;
+      background: #fbfbfb;
+      font-weight: 700;
+      color: #254b6d;
+      font-size: 13px;
+    }
+    .tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 9px;
+    }
+    .tab {
+      padding: 8px 13px;
+      border: 1px solid #d5d5d5;
+      background: #fff;
+      color: #183e5c;
+      font-weight: 700;
+    }
+    .table-wrap {
+      height: 325px;
+      background: #fff;
+      border: 1px solid #aeb5bd;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      padding: 8px 6px;
+      border-bottom: 1px solid #aeb5bd;
+      background: #fbfbfb;
+      white-space: nowrap;
+    }
+    td {
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 11px;
+    }
+    .button {
+      border: 1px solid #999;
+      background: #efefef;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .danger {
+      margin-top: 11px;
+      border: 1px solid #b5b5b5;
+      background: #fafafa;
+      padding: 10px 12px;
+      color: #b01820;
+      font-size: 13px;
+    }
+    .danger-btn {
+      display: inline-block;
+      margin-top: 8px;
+      border: 1px solid #9e5d5d;
+      background: #fff4f4;
+      padding: 6px 10px;
+      color: #b01820;
+      font-weight: 700;
+    }
+
+    /* 标注：短箭头，指区域，不追小字 */
+    .callout {
+      position: absolute;
+      width: 138px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid #c8d0d8;
+      border-left: 5px solid var(--red);
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .callout b {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+    .callout span {
+      color: var(--muted);
+    }
+    .c-summary { left: 26px; top: 78px; }
+    .c-tabs { left: 30px; top: 174px; }
+    .c-table { right: 28px; top: 198px; }
+    .c-actions { right: 28px; bottom: 82px; }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .arrow {
+      stroke: var(--red);
+      stroke-width: 2.2;
+      fill: none;
+      marker-end: url(#arrowHead);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="mock">
+      <div class="titlebar">
+        <span>校准记录管理</span>
+        <span>×</span>
+      </div>
+      <div class="content">
+        <div class="summary">当前场景已有 32 个校准点；KNN 可用样本 405 行；残差修正可用 317 行；不兼容样本 60 行。</div>
+        <div class="detail-btn">显示详细摘要</div>
+        <div class="tabs">
+          <div class="tab">点位总览（平时看这里）</div>
+          <div class="tab">采样批次（删除误采）</div>
+          <div class="tab">原始CSV（仅调试）</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>目标点</th><th>坐标 X/Y</th><th>校准批次数</th><th>总有效帧数</th><th>最近 batch_id</th><th>最近质量</th><th>建议</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>P001</td><td>X=0.0, Y=0.0</td><td>6</td><td>30</td><td>B20260526233530</td><td>质量良好</td><td>较好</td></tr>
+              <tr><td>P002</td><td>X=40.0, Y=0.0</td><td>1</td><td>5</td><td>B20260525064254</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P002</td><td>X=20.0, Y=0.0</td><td>4</td><td>40</td><td>B20260526233619</td><td>质量良好</td><td>较好</td></tr>
+              <tr><td>P003</td><td>X=80.0, Y=0.0</td><td>2</td><td>15</td><td>B20260525065141</td><td>质量良好</td><td>良好</td></tr>
+              <tr><td>P004</td><td>X=0.0, Y=40.0</td><td>1</td><td>10</td><td>B20260525065215</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P005</td><td>X=40.0, Y=40.0</td><td>1</td><td>10</td><td>B20260525065339</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P006</td><td>X=80.0, Y=40.0</td><td>1</td><td>10</td><td>B20260525065414</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P007</td><td>X=0.0, Y=80.0</td><td>1</td><td>10</td><td>B20260525065501</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P008</td><td>X=40.0, Y=80.0</td><td>1</td><td>10</td><td>B20260525065606</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P009</td><td>X=80.0, Y=80.0</td><td>1</td><td>10</td><td>B20260525065651</td><td>质量良好</td><td>可用，建议补采</td></tr>
+              <tr><td>P010</td><td>X=80.0, Y=20.0</td><td>1</td><td>5</td><td>B20260526234018</td><td>质量良好</td><td>可用，建议补采</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="buttons">
+          <div class="button">刷新列表</div>
+          <div class="button">删除选中的采样记录</div>
+          <div class="button" style="margin-left:auto;">关闭</div>
+        </div>
+        <div class="danger">
+          高级/危险操作：清空某点全部样本只适合点位整体采错或坐标填错。
+          <br><span class="danger-btn">清空该点全部样本（危险）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout c-summary">
+      <b>摘要统计</b>
+      <span>快速查看样本数量与可用性</span>
+    </div>
+    <div class="callout c-tabs">
+      <b>三类记录</b>
+      <span>总览、批次、原始 CSV 分开查看</span>
+    </div>
+    <div class="callout c-table">
+      <b>点位总览</b>
+      <span>汇总每个点的批次、帧数和质量</span>
+    </div>
+    <div class="callout c-actions">
+      <b>记录操作</b>
+      <span>刷新、删除误采和危险清空分区放置</span>
+    </div>
+
+    <svg viewBox="0 0 1180 640">
+      <defs>
+        <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#9f242b"></path>
+        </marker>
+      </defs>
+      <path class="arrow" d="M168 108 C190 104, 218 100, 256 98"></path>
+      <path class="arrow" d="M168 206 C195 205, 226 205, 270 205"></path>
+      <path class="arrow" d="M1018 238 C985 242, 958 249, 918 264"></path>
+      <path class="arrow" d="M1018 505 C980 504, 940 500, 895 492"></path>
+    </svg>
+  </div>
+</body>
+</html>

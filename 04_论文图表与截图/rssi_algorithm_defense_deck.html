@@ -1,0 +1,2789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RSSI 定位算法设计与优化过程</title>
+  <style>
+    :root {
+      --red: #9f242b;
+      --red-dark: #7f1b22;
+      --ink: #101010;
+      --muted: #5d6875;
+      --soft: #f4f6f8;
+      --line: #d9dee5;
+      --blue: #1f5c8f;
+      --green: #2c7a5a;
+      --amber: #b36a1f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e8e8e8;
+      font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif;
+      color: var(--ink);
+    }
+    .deck {
+      width: 1280px;
+      margin: 0 auto;
+      padding: 24px 0;
+    }
+    .slide {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      margin: 0 auto 28px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    }
+    .slide::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: var(--red);
+    }
+    .title {
+      position: absolute;
+      top: 42px;
+      left: 80px;
+      right: 80px;
+      text-align: center;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .title .sub {
+      margin-top: 10px;
+      color: var(--red);
+      font-family: "SimSun", serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .content {
+      position: absolute;
+      left: 78px;
+      right: 78px;
+      top: 145px;
+      bottom: 62px;
+    }
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 34px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .two.wide-left { grid-template-columns: 1.18fr .82fr; }
+    .two.wide-right { grid-template-columns: .82fr 1.18fr; }
+    .three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px 26px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 16px;
+      font-size: 27px;
+      line-height: 1.2;
+    }
+    .card h3 { font-size: 23px; color: #18354f; }
+    .bullets {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      font-size: 24px;
+      line-height: 1.65;
+    }
+    .bullets li {
+      position: relative;
+      padding-left: 24px;
+      margin: 6px 0;
+    }
+    .bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .75em;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .small {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .tag {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #f5e9eb;
+      color: var(--red-dark);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 4px 6px 4px 0;
+    }
+    .formula {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 6px solid var(--red);
+      padding: 16px 20px;
+      margin: 14px 0;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 28px;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .placeholder {
+      height: 100%;
+      min-height: 280px;
+      border: 2px dashed #b9c3cf;
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, rgba(159,36,43,.08), rgba(31,92,143,.06)),
+        #fafbfc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+      color: #536172;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .node {
+      min-width: 138px;
+      padding: 18px 16px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #ccd4dd;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #18354f;
+    }
+    .arrow {
+      font-size: 32px;
+      color: var(--red);
+      font-weight: 900;
+    }
+    .vertical-flow {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+      width: 88%;
+      margin: 0 auto;
+    }
+    .vnode {
+      padding: 14px 18px;
+      border: 1px solid #ccd4dd;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 23px;
+      font-weight: 800;
+      text-align: center;
+      color: #18354f;
+    }
+    .vdown {
+      text-align: center;
+      color: var(--red);
+      font-size: 28px;
+      line-height: .7;
+      font-weight: 900;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 21px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #d7dce3;
+      padding: 13px 14px;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f4f7;
+      color: #18354f;
+      font-weight: 900;
+    }
+    .center { text-align: center; }
+    .em {
+      color: var(--red-dark);
+      font-weight: 900;
+    }
+    .note {
+      position: absolute;
+      left: 78px;
+      right: 78px;
+      bottom: 48px;
+      color: #6a7480;
+      font-size: 16px;
+    }
+    .mini-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #18354f;
+      margin-bottom: 14px;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .candidate {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-top: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      min-height: 122px;
+    }
+    .candidate b {
+      display: block;
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+    .candidate span {
+      display: block;
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .badge-row { margin-top: 16px; }
+    .risk {
+      border-left: 6px solid var(--amber);
+      background: #fff9ef;
+    }
+    .ok {
+      border-left: 6px solid var(--green);
+      background: #effaf5;
+    }
+    .section-head {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 112px;
+      background: var(--red);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+    .path-title {
+      position: absolute;
+      left: 80px;
+      right: 80px;
+      top: 140px;
+      text-align: center;
+    }
+    .path-title h1 {
+      margin: 0;
+      font-size: 50px;
+      font-weight: 900;
+    }
+    .path-title p {
+      margin: 8px 0 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #222;
+    }
+    .path-flow {
+      position: absolute;
+      left: 118px;
+      right: 118px;
+      top: 280px;
+      height: 270px;
+    }
+    .path-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .path-line.bottom {
+      margin-top: 58px;
+    }
+    .path-box {
+      height: 78px;
+      width: 200px;
+      border: 2px solid var(--red);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.25;
+      padding: 8px 10px;
+    }
+    .path-next {
+      color: var(--red);
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      width: 34px;
+      text-align: center;
+    }
+    .path-turn {
+      width: 76px;
+      height: 58px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .path-turn::before {
+      content: "";
+      position: absolute;
+      left: 36px;
+      top: 4px;
+      width: 0;
+      height: 44px;
+      border-left: 5px solid var(--red);
+    }
+    .path-turn::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 18px solid var(--red);
+    }
+    .path-note-row {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      bottom: 72px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .path-note {
+      border-left: 6px solid var(--red);
+      background: #f7f7f7;
+      padding: 12px 16px;
+      font-size: 18px;
+      line-height: 1.4;
+      color: #333;
+    }
+    .path-note b {
+      color: #111;
+      font-size: 20px;
+    }
+    .split-showcase {
+      position: absolute;
+      left: 82px;
+      right: 82px;
+      top: 235px;
+      height: 355px;
+      display: grid;
+      grid-template-columns: .45fr .55fr;
+    }
+    .red-explain {
+      background: var(--red);
+      color: #fff;
+      padding: 38px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .red-explain h2 {
+      margin: 0 0 14px;
+      font-size: 29px;
+      font-weight: 900;
+    }
+    .red-explain p {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.58;
+    }
+    .red-explain .formula-white {
+      margin: 10px 0 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.45);
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 23px;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .diagram-panel {
+      background: #f6f7f8;
+      border: 1px solid #e0e4e8;
+      position: relative;
+      overflow: hidden;
+    }
+    .diagram-panel::before {
+      content: "四信标 RSSI 权重比较示意";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 18px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #182f45;
+    }
+    .beacon-area {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      top: 70px;
+      bottom: 45px;
+      border: 2px solid #cdd4dc;
+      background:
+        linear-gradient(90deg, rgba(205,212,220,.35) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(205,212,220,.35) 1px, transparent 1px),
+        #fff;
+      background-size: 58px 58px;
+    }
+    .beacon {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--red);
+      z-index: 2;
+    }
+    .b1 { left: 40px; bottom: 28px; }
+    .b2 { left: 40px; top: 28px; }
+    .b3 { right: 40px; bottom: 28px; }
+    .b4 { right: 40px; top: 28px; }
+    .target-dot {
+      position: absolute;
+      left: 58%;
+      top: 49%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1f5c8f;
+      box-shadow: 0 0 0 8px rgba(31,92,143,.12);
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+    .target-dot::after {
+      content: "质心点";
+      position: absolute;
+      left: 28px;
+      top: -7px;
+      color: #1f5c8f;
+      font-weight: 900;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+    .pull-line {
+      position: absolute;
+      height: 4px;
+      background: rgba(159,36,43,.55);
+      transform-origin: left center;
+      z-index: 1;
+    }
+    .pl1 { left: 95px; top: 216px; width: 335px; transform: rotate(-17deg); opacity: .55; }
+    .pl2 { left: 94px; top: 86px; width: 330px; transform: rotate(17deg); opacity: .45; }
+    .pl3 { right: 95px; top: 217px; width: 188px; transform: rotate(194deg); opacity: .95; height: 7px; }
+    .pl4 { right: 95px; top: 87px; width: 195px; transform: rotate(164deg); opacity: .80; height: 6px; }
+    .rssi-label {
+      position: absolute;
+      padding: 4px 8px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid #d6dce3;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #384858;
+      font-weight: 800;
+      z-index: 4;
+    }
+    .rl1 { left: 94px; bottom: 78px; }
+    .rl2 { left: 94px; top: 78px; }
+    .rl3 { right: 90px; bottom: 78px; }
+    .rl4 { right: 90px; top: 78px; }
+    .diagram-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      text-align: center;
+      font-size: 18px;
+      color: #4d5a67;
+      font-weight: 700;
+    }
+    .photo-panel {
+      position: relative;
+      background: #f6f7f8;
+      border: 1px solid #e0e4e8;
+      overflow: hidden;
+      min-height: 320px;
+    }
+    .photo-panel img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 14px;
+      background: #f7f7f7;
+    }
+    .photo-note {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,.92);
+      border-left: 5px solid var(--red);
+      font-size: 16px;
+      color: #334253;
+      font-weight: 700;
+    }
+    .problem-list {
+      display: grid;
+      gap: 12px;
+    }
+    .problem-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .problem-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .problem-main {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.22;
+      margin-bottom: 3px;
+    }
+    .problem-sub {
+      font-size: 15px;
+      line-height: 1.36;
+      opacity: .92;
+    }
+    .next-step {
+      margin-top: 13px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.42);
+      font-size: 17px;
+      line-height: 1.32;
+      font-weight: 700;
+    }
+    .knn-panel {
+      position: relative;
+      background: #f6f7f8;
+      border: 1px solid #e0e4e8;
+      overflow: hidden;
+      min-height: 355px;
+    }
+    .knn-panel::before {
+      content: "KNN 指纹匹配示意";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 18px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #182f45;
+    }
+    .knn-field {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 72px;
+      bottom: 68px;
+      border: 2px solid #cdd4dc;
+      background:
+        linear-gradient(90deg, rgba(205,212,220,.42) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(205,212,220,.42) 1px, transparent 1px),
+        #fff;
+      background-size: 72px 72px;
+    }
+    .sample-dot {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #8495a7;
+      transform: translate(-50%, -50%);
+    }
+    .sample-dot.hit {
+      width: 23px;
+      height: 23px;
+      background: var(--red);
+      box-shadow: 0 0 0 10px rgba(159,36,43,.12);
+      z-index: 2;
+    }
+    .sample-dot.hit::after {
+      content: "最相似样本";
+      position: absolute;
+      left: 30px;
+      top: -3px;
+      color: var(--red-dark);
+      font-weight: 900;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .current-rssi {
+      position: absolute;
+      right: 34px;
+      bottom: 22px;
+      width: 212px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.94);
+      border-left: 5px solid var(--blue);
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+      color: #283b50;
+      font-size: 15px;
+      line-height: 1.38;
+      font-weight: 700;
+    }
+    .knn-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 13px;
+      text-align: center;
+      font-size: 17px;
+      color: #4d5a67;
+      font-weight: 700;
+    }
+    .compat-panel {
+      position: relative;
+      background: #f6f7f8;
+      border: 1px solid #e0e4e8;
+      overflow: hidden;
+      min-height: 355px;
+      padding: 42px 42px;
+    }
+    .compat-title {
+      font-size: 27px;
+      font-weight: 900;
+      color: #182f45;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .compat-list {
+      display: grid;
+      gap: 14px;
+    }
+    .compat-item {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-left: 6px solid var(--red);
+      border-radius: 6px;
+    }
+    .compat-item b {
+      font-size: 20px;
+      color: var(--red-dark);
+    }
+    .compat-item span {
+      font-size: 18px;
+      line-height: 1.38;
+      color: #334253;
+      font-weight: 700;
+    }
+    .compat-note {
+      margin-top: 22px;
+      padding: 12px 14px;
+      background: #fff9ef;
+      border-left: 6px solid var(--amber);
+      font-size: 17px;
+      line-height: 1.42;
+      color: #55402a;
+      font-weight: 700;
+    }
+    .knn-reuse-content {
+      top: 188px;
+      height: 475px;
+      bottom: auto;
+    }
+    .knn-reuse-content .red-explain {
+      justify-content: flex-start;
+      padding: 24px 38px;
+    }
+    .knn-reuse-content .compat-panel {
+      padding: 28px 36px;
+      min-height: 475px;
+      overflow: visible;
+    }
+    .knn-reuse-content .compat-title {
+      margin-bottom: 18px;
+    }
+    .knn-reuse-content .compat-list {
+      gap: 10px;
+    }
+    .knn-reuse-content .compat-item {
+      padding: 11px 14px;
+    }
+    .knn-reuse-content .compat-note {
+      margin-top: 13px;
+      padding: 10px 12px;
+    }
+    .algo-content {
+      top: 198px;
+      height: 430px;
+      bottom: auto;
+    }
+    .algo-content .red-explain {
+      justify-content: flex-start;
+      padding: 30px 42px;
+    }
+    .algo-content .red-explain h2 {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+    .algo-content .problem-list {
+      gap: 13px;
+    }
+    .algo-content .problem-main {
+      font-size: 23px;
+    }
+    .algo-content .problem-sub {
+      font-size: 15px;
+      line-height: 1.38;
+    }
+    .visual-panel {
+      position: relative;
+      min-height: 430px;
+      background: #f6f7f8;
+      border: 1px solid #e0e4e8;
+      overflow: hidden;
+      padding: 34px 38px;
+    }
+    .distance-theory-content {
+      top: 190px;
+      height: 438px;
+    }
+    .distance-theory-content .visual-panel {
+      padding: 24px 30px;
+      min-height: 438px;
+    }
+    .distance-theory-content .visual-title {
+      margin-bottom: 14px;
+    }
+    .distance-theory-content .step-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .distance-theory-content .step-card {
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 10px 11px;
+      min-height: 88px;
+      margin-top: 0;
+    }
+    .distance-theory-content .step-no {
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+    }
+    .distance-theory-content .step-card b {
+      font-size: 17px;
+      margin-bottom: 2px;
+    }
+    .distance-theory-content .step-card span {
+      font-size: 13px;
+      line-height: 1.28;
+    }
+    .distance-formula-area {
+      margin-top: 15px;
+      display: grid;
+      gap: 8px;
+    }
+    .distance-formula-area .formula {
+      margin: 0;
+      padding: 9px 12px;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    .formula-note {
+      font-size: 15px;
+      line-height: 1.35;
+      color: #4b5968;
+      font-weight: 800;
+      text-align: center;
+    }
+    .visual-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: #182f45;
+      margin-bottom: 20px;
+    }
+    .mini-card {
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-left: 6px solid var(--red);
+      border-radius: 6px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 17px;
+      line-height: 1.42;
+      color: #334253;
+      font-weight: 700;
+    }
+    .curve-box {
+      position: relative;
+      height: 210px;
+      border: 1px solid #cdd4dc;
+      background:
+        linear-gradient(90deg, rgba(205,212,220,.45) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(205,212,220,.45) 1px, transparent 1px),
+        #fff;
+      background-size: 64px 42px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .curve-line {
+      position: absolute;
+      left: 38px;
+      top: 92px;
+      width: 420px;
+      height: 110px;
+    }
+    .axis-label {
+      position: absolute;
+      color: #536172;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .x-label { right: 18px; bottom: 8px; }
+    .y-label { left: 12px; top: 10px; }
+    .param-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .param {
+      padding: 10px 8px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--red-dark);
+    }
+    .hist-box {
+      height: 210px;
+      border: 1px solid #cdd4dc;
+      background: #fff;
+      border-radius: 6px;
+      position: relative;
+      padding: 28px 32px 26px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 9px;
+    }
+    .bar {
+      width: 34px;
+      background: #8aa6c1;
+      border-radius: 4px 4px 0 0;
+    }
+    .bar.main { background: var(--red); }
+    .hist-note {
+      position: absolute;
+      right: 20px;
+      top: 18px;
+      padding: 6px 10px;
+      background: #fff4f4;
+      border: 1px solid #e7b6ba;
+      color: var(--red-dark);
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .geo-box {
+      height: 235px;
+      border: 1px solid #cdd4dc;
+      background:
+        linear-gradient(90deg, rgba(205,212,220,.42) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(205,212,220,.42) 1px, transparent 1px),
+        #fff;
+      background-size: 58px 58px;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .anchor-dot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-dark);
+      font-size: 14px;
+      font-weight: 900;
+      z-index: 2;
+    }
+    .ga1 { left: 48px; bottom: 38px; }
+    .ga2 { left: 48px; top: 38px; }
+    .ga3 { right: 48px; bottom: 38px; }
+    .ga4 { right: 48px; top: 38px; }
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid rgba(31,92,143,.42);
+    }
+    .gc1 { left: -5px; bottom: -2px; width: 190px; height: 190px; }
+    .gc4 { right: -55px; top: -52px; width: 110px; height: 110px; border-color: rgba(159,36,43,.62); }
+    .gc3 { right: -70px; bottom: -78px; width: 260px; height: 260px; border-color: rgba(179,106,31,.50); }
+    .conflict {
+      position: absolute;
+      left: 182px;
+      top: 86px;
+      right: 152px;
+      padding: 8px 10px;
+      background: rgba(255,249,239,.94);
+      border-left: 5px solid var(--amber);
+      font-size: 15px;
+      color: #5a3d19;
+      font-weight: 900;
+      line-height: 1.35;
+      z-index: 3;
+    }
+    .step-stack {
+      display: grid;
+      gap: 12px;
+    }
+    .step-card {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 13px 14px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-left: 6px solid var(--red);
+      border-radius: 6px;
+    }
+    .step-no {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f5e9eb;
+      color: var(--red-dark);
+      font-size: 21px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-card b {
+      display: block;
+      font-size: 20px;
+      color: #172d42;
+      margin-bottom: 3px;
+    }
+    .step-card span {
+      display: block;
+      font-size: 16px;
+      color: #445364;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .calib-content {
+      position: absolute;
+      left: 78px;
+      right: 78px;
+      top: 178px;
+      height: 470px;
+      display: grid;
+      gap: 24px;
+    }
+    .calib-two { grid-template-columns: .9fr 1.1fr; }
+    .calib-two.rev { grid-template-columns: 1.12fr .88fr; }
+    .calib-card {
+      background: #f6f7f8;
+      border: 1px solid #dfe4ea;
+      border-radius: 6px;
+      padding: 24px 28px;
+      overflow: hidden;
+    }
+    .calib-card.red {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+    .calib-card h2 {
+      margin: 0 0 15px;
+      font-size: 29px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .calib-card p {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+    .calib-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .dist-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #d9dee5;
+      color: #18354f;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .calib-card.red .dist-chip {
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.42);
+      color: #fff;
+    }
+    .calib-formula {
+      margin: 12px 0;
+      padding: 13px 16px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.45);
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 26px;
+      text-align: center;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .calib-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .calib-step {
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-top: 6px solid var(--red);
+      padding: 13px 12px;
+      min-height: 118px;
+    }
+    .calib-step b {
+      display: block;
+      color: #182f45;
+      font-size: 20px;
+      margin-bottom: 7px;
+    }
+    .calib-step span {
+      display: block;
+      color: #4b5968;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .fit-grid {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 168px;
+      height: 476px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .fit-card {
+      background: #f6f7f8;
+      border: 1px solid #dfe4ea;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .fit-card img {
+      width: 100%;
+      height: 332px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #e1e5ea;
+    }
+    .fit-caption {
+      margin-top: 9px;
+      font-size: 16px;
+      line-height: 1.38;
+      color: #26394d;
+      font-weight: 800;
+    }
+    .analysis-images {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      height: 100%;
+    }
+    .analysis-image-card {
+      background: #f6f7f8;
+      border: 1px solid #dfe4ea;
+      border-radius: 6px;
+      padding: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .analysis-image-card img {
+      width: 100%;
+      height: 330px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #e1e5ea;
+    }
+    .analysis-image-card b {
+      margin-top: 9px;
+      font-size: 18px;
+      color: #172d42;
+    }
+    .analysis-image-card span {
+      margin-top: 4px;
+      font-size: 15px;
+      line-height: 1.32;
+      color: #4b5968;
+      font-weight: 700;
+    }
+    .quality-layout {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 170px;
+      height: 475px;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+    }
+    .quality-layout img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #dfe4ea;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .quality-rules {
+      background: var(--red);
+      color: #fff;
+      padding: 28px 34px;
+      border-radius: 6px;
+    }
+    .quality-rules h2 {
+      margin: 0 0 16px;
+      font-size: 29px;
+    }
+    .quality-rules .problem-list {
+      gap: 14px;
+    }
+    .use-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .use-node {
+      min-height: 108px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-top: 6px solid var(--red);
+      padding: 15px 12px;
+      text-align: center;
+    }
+    .use-node b {
+      display: block;
+      font-size: 21px;
+      color: #172d42;
+      margin-bottom: 7px;
+    }
+    .use-node span {
+      display: block;
+      font-size: 15px;
+      color: #4b5968;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .distance-use-content {
+      top: 188px;
+      height: 418px;
+    }
+    .distance-use-content .red-explain {
+      padding: 28px 42px;
+    }
+    .distance-use-content .visual-panel {
+      min-height: 418px;
+      padding: 26px 32px;
+    }
+    .distance-use-content .use-flow {
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .distance-use-content .use-node {
+      min-height: 92px;
+      padding: 12px 8px;
+    }
+    .distance-use-content .use-node b {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    .distance-use-content .use-node span {
+      font-size: 13px;
+      line-height: 1.28;
+    }
+    .flow-formula-strip {
+      margin-top: 22px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-left: 6px solid var(--red);
+      border-radius: 6px;
+      padding: 16px 18px;
+      text-align: center;
+      color: #172d42;
+      font-weight: 900;
+    }
+    .flow-formula-strip b {
+      display: block;
+      font-size: 25px;
+      margin-bottom: 8px;
+      font-family: "Cambria Math", "Times New Roman", serif;
+    }
+    .flow-formula-strip span {
+      display: block;
+      font-size: 16px;
+      line-height: 1.35;
+      color: #4b5968;
+      font-weight: 800;
+    }
+    .geo-story-content {
+      top: 178px;
+      height: 432px;
+      bottom: auto;
+    }
+    .geo-story-content .red-explain {
+      padding: 28px 40px;
+      justify-content: flex-start;
+    }
+    .geo-story-content .red-explain h2 {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+    .geo-story-content .problem-list {
+      gap: 13px;
+    }
+    .geo-story-content .problem-main {
+      font-size: 23px;
+      line-height: 1.16;
+    }
+    .geo-story-content .problem-sub {
+      font-size: 15px;
+      line-height: 1.36;
+    }
+    .geo-story-content .visual-panel {
+      min-height: 432px;
+      padding: 26px 32px;
+    }
+    .logic-chain {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .logic-card {
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-top: 5px solid var(--red);
+      border-radius: 6px;
+      min-height: 92px;
+      padding: 13px 12px;
+      text-align: center;
+      color: #172d42;
+      font-weight: 900;
+    }
+    .logic-card b {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .logic-card span {
+      display: block;
+      color: #4b5968;
+      font-size: 13px;
+      line-height: 1.28;
+      font-weight: 800;
+    }
+    .contradiction-note {
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-left: 7px solid var(--red);
+      border-radius: 6px;
+      background: #fff7ed;
+      color: #3c2b12;
+      font-size: 18px;
+      line-height: 1.48;
+      font-weight: 900;
+    }
+    .plain-conclusion {
+      margin-top: 15px;
+      padding: 12px 16px;
+      border: 1px solid #d8dde4;
+      border-radius: 6px;
+      background: #fff;
+      color: #24394e;
+      font-size: 16px;
+      line-height: 1.42;
+      font-weight: 850;
+      text-align: center;
+    }
+    .fix-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 22px;
+    }
+    .fix-node {
+      width: 132px;
+      min-height: 76px;
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      color: #172d42;
+      font-size: 18px;
+      line-height: 1.24;
+      font-weight: 900;
+    }
+    .fix-arrow {
+      color: var(--red);
+      font-size: 26px;
+      font-weight: 900;
+    }
+    .fix-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      margin-top: 18px;
+    }
+    .fix-detail-card {
+      background: #fff;
+      border: 1px solid #d8dde4;
+      border-left: 6px solid var(--red);
+      border-radius: 6px;
+      padding: 11px 14px;
+      min-height: 76px;
+      color: #24394e;
+      font-weight: 850;
+    }
+    .fix-detail-card b {
+      display: block;
+      color: #8f1018;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .fix-detail-card span {
+      display: block;
+      font-size: 14px;
+      line-height: 1.32;
+    }
+    .story-content {
+      top: 168px;
+      bottom: 58px;
+    }
+    .story-content .card {
+      padding: 22px 26px;
+    }
+    .story-content .bullets {
+      font-size: 22px;
+      line-height: 1.52;
+    }
+    .story-content .small {
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .number-steps {
+      display: grid;
+      gap: 14px;
+    }
+    .number-step {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 7px solid var(--red);
+      border-radius: 8px;
+    }
+    .number-step .num {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #f5e9eb;
+      color: var(--red-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .number-step b {
+      display: block;
+      color: #172d42;
+      font-size: 22px;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .number-step span {
+      display: block;
+      color: #536172;
+      font-size: 17px;
+      line-height: 1.36;
+      font-weight: 700;
+    }
+    .formula-lite {
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 15px 18px;
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.35;
+      color: #172d42;
+      font-weight: 900;
+      font-family: "Cambria Math", "Times New Roman", serif;
+    }
+    .residual-content {
+      top: 156px;
+      bottom: 118px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .residual-panel {
+      background: #f6f8fb;
+      border: 1px solid #d8dee7;
+      border-radius: 10px;
+      padding: 24px 28px;
+      color: #172d42;
+    }
+    .residual-panel h2 {
+      margin: 0 0 18px;
+      font-size: 30px;
+      line-height: 1.15;
+      color: #172d42;
+    }
+    .residual-panel h2 em {
+      color: var(--red);
+      font-style: normal;
+    }
+    .residual-stage {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .residual-stage-title {
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .residual-flow-row {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .residual-flow-row.four {
+      grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr;
+    }
+    .residual-flow-node {
+      min-height: 58px;
+      border-radius: 8px;
+      background: #f9fbfd;
+      border: 1px solid #d8dee7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: #172d42;
+    }
+    .residual-flow-arrow {
+      text-align: center;
+      color: var(--red);
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .residual-formula-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .residual-eq {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 13px 16px;
+      text-align: center;
+      font-size: 25px;
+      line-height: 1.2;
+      color: #172d42;
+      font-weight: 900;
+      font-family: "Cambria Math", "Times New Roman", "Microsoft YaHei", serif;
+    }
+    .residual-vars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 16px;
+    }
+    .residual-var {
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #3c4856;
+    }
+    .residual-var b {
+      color: var(--red);
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 18px;
+    }
+    .residual-conclusion {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 52px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 8px solid var(--red);
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 900;
+      color: #172d42;
+      text-align: center;
+    }
+    .fusion-simple-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .fusion-simple-card {
+      min-height: 128px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-top: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 15px 12px;
+      text-align: center;
+      color: #172d42;
+      font-weight: 900;
+    }
+    .fusion-simple-card b {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+    .fusion-simple-card span {
+      display: block;
+      font-size: 15px;
+      line-height: 1.34;
+      color: #536172;
+      font-weight: 750;
+    }
+    .mode-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .mode-card {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-radius: 8px;
+      padding: 15px 16px;
+      min-height: 106px;
+    }
+    .mode-card b {
+      display: block;
+      color: var(--red-dark);
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .mode-card span {
+      color: #394a5c;
+      font-size: 16px;
+      line-height: 1.36;
+      font-weight: 750;
+    }
+    .fusion-orbit-content {
+      top: 148px;
+      bottom: 92px;
+      position: absolute;
+    }
+
+    .fusion-orbit-card {
+      position: absolute;
+      width: 378px;
+      min-height: 132px;
+      background: #f7f9fc;
+      border: 1px solid #d8dee7;
+      border-radius: 10px;
+      border-top: 7px solid var(--red);
+      padding: 17px 20px;
+      color: #172d42;
+      box-sizing: border-box;
+      box-shadow: 0 4px 10px rgba(23,45,66,.05);
+    }
+
+    .fusion-orbit-card.left-top { left: 0; top: 0; }
+    .fusion-orbit-card.right-top { right: 0; top: 0; }
+    .fusion-orbit-card.left-bottom { left: 0; bottom: 0; }
+    .fusion-orbit-card.right-bottom { right: 0; bottom: 0; }
+
+    .fusion-orbit-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #172d42;
+    }
+
+    .fusion-orbit-card h3 b {
+      color: var(--red);
+      font-family: "Cambria Math", "Times New Roman", serif;
+    }
+
+    .fusion-orbit-card p {
+      margin: 0 0 6px;
+      font-size: 16px;
+      line-height: 1.32;
+      font-weight: 800;
+      color: #415064;
+    }
+
+    .fusion-orbit-card .mini-eq {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #fff;
+      border: 1px solid #d8dee7;
+      border-left: 5px solid var(--red);
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #172d42;
+      font-family: "Cambria Math", "Times New Roman", "Microsoft YaHei", serif;
+    }
+
+    .fusion-orbit-card .em {
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .fusion-center-formula {
+      position: absolute;
+      left: 240px;
+      right: 240px;
+      top: 145px;
+      min-height: 158px;
+      background: #fff;
+      border: 1px solid #d5dbe3;
+      border-left: 8px solid var(--red);
+      border-radius: 12px;
+      padding: 18px 26px 15px;
+      text-align: center;
+      color: #172d42;
+      box-shadow: 0 8px 18px rgba(23,45,66,.08);
+      box-sizing: border-box;
+    }
+
+    .fusion-center-formula .eq-title {
+      margin-bottom: 8px;
+      color: var(--red);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .fusion-main-eq {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-weight: 900;
+      color: #10283f;
+    }
+
+    .fusion-main-eq .eq-left {
+      font-size: 25px;
+      margin-bottom: 4px;
+    }
+
+    .fusion-main-eq .frac {
+      display: inline-grid;
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+      font-size: 21px;
+      line-height: 1.18;
+    }
+
+    .fusion-main-eq .bar {
+      width: 100%;
+      border-top: 2px solid #10283f;
+    }
+
+    .fusion-formula-note {
+      margin-top: 9px;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 850;
+      color: #4a596b;
+    }
+
+    .fusion-formula-note b {
+      color: var(--red);
+    }
+
+    .fusion-orbit-conclusion {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      bottom: 46px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 8px solid var(--red);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 20px;
+      line-height: 1.32;
+      font-weight: 900;
+      color: #172d42;
+      text-align: center;
+    }
+
+    .protect-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .protect-card {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-radius: 8px;
+      padding: 26px 24px;
+      min-height: 338px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .protect-card .big-no {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+    .protect-card h3 {
+      font-size: 28px;
+      margin: 0 0 16px;
+      color: #172d42;
+    }
+    .protect-card p {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.48;
+      color: #536172;
+      font-weight: 760;
+    }
+    .final-flow-layout {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 28px;
+      height: 100%;
+    }
+    .final-flow-card {
+      background: #f6f7f8;
+      border: 1px solid #d7dce3;
+      border-radius: 8px;
+      padding: 18px 24px;
+      overflow: hidden;
+    }
+    .compact-vflow {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .compact-vnode {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: #172d42;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .compact-vdown {
+      color: var(--red);
+      font-size: 20px;
+      line-height: .75;
+      text-align: center;
+      font-weight: 900;
+    }
+    .test-title-content {
+      top: 170px;
+      bottom: 60px;
+    }
+    .test-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .test-card {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-top: 8px solid var(--red);
+      border-radius: 10px;
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .test-card h2 {
+      margin: 0 0 18px;
+      font-size: 32px;
+      color: #172d42;
+    }
+    .test-card p {
+      margin: 0;
+      color: #536172;
+      font-size: 22px;
+      line-height: 1.55;
+      font-weight: 760;
+    }
+    .big-image-placeholder {
+      border: 2px dashed #b9c3cf;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(159,36,43,.08), rgba(31,92,143,.06)), #fafbfc;
+      color: #536172;
+      font-size: 25px;
+      line-height: 1.42;
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      min-height: 100%;
+    }
+    .image-side-layout {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      gap: 28px;
+      height: 100%;
+    }
+    .side-note-box {
+      background: #f6f7f8;
+      border: 1px solid #d7dce3;
+      border-radius: 8px;
+      padding: 24px 26px;
+    }
+    .side-note-box h2 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      color: #172d42;
+    }
+    .conclusion-strip {
+      position: absolute;
+      left: 78px;
+      right: 78px;
+      bottom: 48px;
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-left: 7px solid var(--red);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #172d42;
+      font-size: 19px;
+      font-weight: 850;
+      text-align: center;
+    }
+    .content.with-conclusion {
+      bottom: 105px;
+    }
+    .summary-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      height: 100%;
+    }
+    .summary-box {
+      background: #fff;
+      border: 1px solid #d7dce3;
+      border-radius: 10px;
+      padding: 30px 34px;
+    }
+    .summary-box h2 {
+      margin: 0 0 18px;
+      color: #172d42;
+      font-size: 31px;
+    }
+    .thanks {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+    }
+    .thanks p {
+      width: 900px;
+      margin: 0 0 18px;
+      color: #334253;
+      font-size: 24px;
+      line-height: 1.55;
+      font-weight: 760;
+    }
+    .thanks .final-thanks {
+      margin-top: 28px;
+      font-size: 54px;
+      color: var(--red-dark);
+      font-weight: 900;
+    }
+    .wcl-limit-content {
+      top: 126px;
+      bottom: 50px;
+    }
+    .wcl-limit-text {
+      justify-content: flex-start;
+      padding: 24px 38px;
+    }
+    @media print {
+      body { background: #fff; }
+      .deck { padding: 0; }
+      .slide {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+<main class="deck">
+
+  <section class="slide">
+    <div class="section-head">第二部分：RSSI 定位算法设计</div>
+    <div class="path-title">
+      <h1>设计路径</h1>
+      <p>围绕 “RSSI 信号不稳定” 和 “定位结果可解释” 两个问题展开</p>
+    </div>
+    <div class="path-flow">
+      <div class="path-line">
+        <div class="path-box">加权质心<br>基础定位</div>
+        <div class="path-next">→</div>
+        <div class="path-box">KNN 指纹<br>样本匹配</div>
+        <div class="path-next">→</div>
+        <div class="path-box">RSSI 距离<br>函数标定</div>
+        <div class="path-next">→</div>
+        <div class="path-box">鲁棒几何<br>异常锚点诊断</div>
+      </div>
+      <div class="path-turn"></div>
+      <div class="path-line bottom">
+        <div class="path-box">残差修正<br>局部补偿</div>
+        <div class="path-next">→</div>
+        <div class="path-box">多候选融合<br>动态权重</div>
+        <div class="path-next">→</div>
+        <div class="path-box">平滑与兜底<br>稳定显示</div>
+      </div>
+    </div>
+    <div class="path-note-row">
+      <div class="path-note"><b>目标：</b>在低成本 BLE RSSI 条件下，实现可显示、可诊断的位置估计。</div>
+      <div class="path-note"><b>难点：</b>RSSI 受遮挡、反射和环境变化影响，单一算法稳定性不足。</div>
+      <div class="path-note"><b>思路：</b>从简单算法出发，逐步加入标定、门控、融合和平滑机制。</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>初始方案：加权质心定位</h1>
+      <div class="sub">Weighted Centroid Localization based on RSSI</div>
+    </div>
+    <div class="split-showcase">
+      <div class="red-explain">
+        <h2>RSSI 如何参与计算</h2>
+        <p>加权质心不是单信标定位，而是同时比较 A1-A4 四个 RSSI 的相对强弱。</p>
+        <div class="formula-white">P<sub>wcl</sub> = Σ(w<sub>i</sub>P<sub>i</sub>) / Σw<sub>i</sub></div>
+        <p>其中 P<sub>i</sub> 是信标坐标，w<sub>i</sub> 由 RSSI 换算而来。RSSI 越强，w<sub>i</sub> 越大，结果越靠近该信标。</p>
+        <p>因此它本质上是“按四个信标强弱比例求加权平均位置”。当四个 RSSI 差别不大时，结果容易靠近中心。</p>
+        <p style="font-size:16px;opacity:.92;">注意：右图为早期定位轨迹现象，用于说明抖动与漂移；其中越界部分不一定是纯 WCL 输出。</p>
+      </div>
+      <div class="photo-panel">
+        <img alt="早期定位轨迹抖动现象" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/d4f01414670a8eacb19526be26d92f49/f017d5618bfce1611d64635bc90799e3.jpg">
+        <div class="photo-note">早期定位轨迹：静止或缓慢移动时出现明显抖动与中间漂移</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>加权质心的局限</h1>
+      <div class="sub">仅依赖四个 RSSI 权重时，定位结果容易收缩、漂移和抖动</div>
+    </div>
+    <div class="content two wcl-limit-content">
+      <div class="photo-panel">
+        <img alt="早期定位轨迹抖动现象" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/d4f01414670a8eacb19526be26d92f49/f017d5618bfce1611d64635bc90799e3.jpg">
+        <div class="photo-note">早期轨迹现象：静止或缓慢移动时仍出现明显抖动</div>
+      </div>
+      <div class="red-explain wcl-limit-text" style="height:100%;">
+        <h2>为什么需要改进</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">容易向中心收缩</div>
+              <div class="problem-sub">WCL 是四个信标坐标的加权平均；当 RSSI 差别不明显时，结果会偏向信标区域中部。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">中间区域抖动明显</div>
+              <div class="problem-sub">两个信标之间或中心位置，RSSI 权重变化很小也会改变结果，轨迹容易左右摆动。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">通用性和外推能力弱</div>
+              <div class="problem-sub">结果主要受信标围成区域约束，难以直接适应更大范围或框外位置。</div>
+            </div>
+          </div>
+        </div>
+        <div class="next-step">下一步：引入 <b>KNN 指纹定位</b>，用真实采样点减少对瞬时 RSSI 权重的依赖。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>引入 KNN 指纹定位</h1>
+      <div class="sub">用真实采样点解决加权质心“只看瞬时权重”的问题</div>
+    </div>
+    <div class="split-showcase">
+      <div class="red-explain">
+        <h2>KNN 的核心思路</h2>
+        <p>先在已知坐标点采集 RSSI 样本，形成“位置--RSSI 特征”的样本库。</p>
+        <div class="formula-white">R = [RSSI<sub>A1</sub>, RSSI<sub>A2</sub>, RSSI<sub>A3</sub>, RSSI<sub>A4</sub>]</div>
+        <p>实时定位时，将当前 RSSI 向量与样本库逐个比较，找出最相似的 K 个样本。</p>
+        <div class="formula-white">D<sub>j</sub> = ||R<sub>current</sub> - R<sub>sample,j</sub>||</div>
+        <p style="font-size:16px;opacity:.92;">注意：这里比较的是 RSSI 特征相似度，不是直接比较空间距离。</p>
+      </div>
+      <div class="knn-panel">
+        <div class="knn-field">
+          <div class="sample-dot" style="left:15%;top:15%"></div>
+          <div class="sample-dot" style="left:50%;top:15%"></div>
+          <div class="sample-dot" style="left:85%;top:15%"></div>
+          <div class="sample-dot" style="left:15%;top:50%"></div>
+          <div class="sample-dot hit" style="left:50%;top:50%"></div>
+          <div class="sample-dot" style="left:85%;top:50%"></div>
+          <div class="sample-dot" style="left:15%;top:85%"></div>
+          <div class="sample-dot" style="left:50%;top:85%"></div>
+          <div class="sample-dot" style="left:85%;top:85%"></div>
+        </div>
+        <div class="current-rssi">
+          当前帧 RSSI<br>
+          A1=-67, A2=-73<br>
+          A3=-63, A4=-63<br>
+          ↓<br>
+          匹配最相似样本点
+        </div>
+        <div class="knn-caption">已标定区域内，KNN 可减少单次 RSSI 波动带来的漂移</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>KNN 的复用性问题</h1>
+      <div class="sub">样本定位效果好，但不是所有旧样本都能直接复用</div>
+    </div>
+    <div class="split-showcase knn-reuse-content">
+      <div class="red-explain">
+        <h2>KNN 为什么不能“采一次永久使用”</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">依赖信标摆放</div>
+              <div class="problem-sub">A1-A4 的编号和坐标必须一致，否则同样的 RSSI 特征可能对应不同位置。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">依赖实验区域</div>
+              <div class="problem-sub">80×80、100×100 或更大区域下，旧样本的坐标意义不同，不能盲目混用。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">受环境影响</div>
+              <div class="problem-sub">墙面、金属、遮挡和反射会改变 RSSI 分布，可能导致错误近邻。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="compat-panel">
+        <div class="compat-title">代码中的样本兼容判断</div>
+        <div class="compat-list">
+          <div class="compat-item">
+            <b>能复用</b>
+            <span>同一实验区域、同一表面类型、同一组信标编号与坐标。</span>
+          </div>
+          <div class="compat-item">
+            <b>可合并</b>
+            <span>3×3、4×4、5×5 只是采样密度不同，可共同参与 KNN。</span>
+          </div>
+          <div class="compat-item">
+            <b>要排除</b>
+            <span>信标位置、编号映射或实验区域尺寸明显变化时，不参与定位。</span>
+          </div>
+          <div class="compat-item">
+            <b>要诊断</b>
+            <span>KNN 近邻分散或与几何结果冲突时，降低权重或不参与融合。</span>
+          </div>
+        </div>
+        <div class="compat-note">简化理解：KNN 样本可以复用，但前提是“信标布局和坐标体系没有变”。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>每信标 RSSI 距离函数标定</h1>
+      <div class="sub">从经验样本进一步建立可解释的距离关系</div>
+    </div>
+    <div class="split-showcase algo-content distance-theory-content">
+      <div class="red-explain">
+        <h2>为什么要做距离函数</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">统一参数不可靠</div>
+              <div class="problem-sub">不同信标发射强度、安装方向和环境影响不同，不能简单共用一套 RSSI 参数。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">建立 RSSI 到距离的经验关系</div>
+              <div class="problem-sub">在已知距离下采集 A1-A4 的 RSSI，分别拟合每个信标的距离函数。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">作为几何定位输入</div>
+              <div class="problem-sub">实时帧先估算到各信标距离，再交给几何定位与诊断模块。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-panel">
+        <div class="visual-title">距离标定流程</div>
+        <div class="step-stack">
+          <div class="step-card">
+            <div class="step-no">1</div>
+            <div><b>设置已知距离</b><span>将接收端放在 20、40、60、80 cm 等已知距离位置，分别采集 RSSI。</span></div>
+          </div>
+          <div class="step-card">
+            <div class="step-no">2</div>
+            <div><b>按信标分别统计</b><span>A1-A4 不共用一套参数，每个信标单独计算代表 RSSI 与波动情况。</span></div>
+          </div>
+          <div class="step-card">
+            <div class="step-no">3</div>
+            <div><b>拟合经验参数</b><span>根据已知距离与 RSSI，得到每个信标的 RSSI<sub>1m</sub> 和路径损耗因子 n。</span></div>
+          </div>
+          <div class="step-card">
+            <div class="step-no">4</div>
+            <div><b>用于实时距离估计</b><span>实时 RSSI 先换算为到各信标的估算距离，再进入几何定位与诊断。</span></div>
+          </div>
+        </div>
+        <div class="distance-formula-area">
+          <div class="formula">RSSI(d)=RSSI<sub>1m</sub>-10n log<sub>10</sub>(d/100)</div>
+          <div class="formula">d<sub>cm</sub>=100×10<sup>(RSSI<sub>1m</sub>-RSSI)/(10n)</sup></div>
+          <div class="formula-note">含义：RSSI 越弱，估算距离越大；每个信标使用自己拟合得到的 RSSI<sub>1m</sub> 和 n。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>距离标定操作流程</h1>
+      <div class="sub">把“RSSI 大小”转化为可计算的“到各信标距离”</div>
+    </div>
+    <div class="calib-content calib-two rev">
+      <div class="photo-panel" style="min-height:470px;">
+        <img alt="距离标定实测场景" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/7cc6111fe0c9fff1d484168879aaef10.jpg">
+        <div class="photo-note">实测方式：沿直线布置多个已知距离点，逐点采集 RSSI4 原始帧</div>
+      </div>
+      <div class="calib-card red">
+        <h2>实际采集怎么做</h2>
+        <p>每次固定一个已知距离，读取 RSSI4 中 A1-A4 的原始帧；每个信标单独统计，不把四个信标混成一个平均值。</p>
+        <p>近距离用于观察信号快速衰减，远距离用于判断平台区、弱尾巴和异常波动。</p>
+        <div class="calib-points">
+          <span class="dist-chip">0</span><span class="dist-chip">10</span><span class="dist-chip">20</span>
+          <span class="dist-chip">40</span><span class="dist-chip">60</span><span class="dist-chip">80</span>
+          <span class="dist-chip">100</span><span class="dist-chip">120</span>
+          <span class="dist-chip">150</span><span class="dist-chip">200</span>
+          <span class="dist-chip">250</span><span class="dist-chip">300 cm</span>
+        </div>
+        <div class="calib-steps">
+          <div class="calib-step"><b>设距离</b><span>输入已知距离和目标帧数</span></div>
+          <div class="calib-step"><b>采 raw</b><span>保存每帧 RSSI，便于复查</span></div>
+          <div class="calib-step"><b>看分布</b><span>判断主峰、尾巴和波动</span></div>
+          <div class="calib-step"><b>拟参数</b><span>生成每信标独立函数</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>每信标独立拟合结果</h1>
+      <div class="sub">A1-A4 不共用同一套 RSSI 参数，而是分别拟合距离函数</div>
+    </div>
+    <div class="fit-grid">
+      <div class="fit-card">
+        <img alt="A1 RSSI 距离拟合" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/cfaad9bedb49a5f92deb7b514ae31d56.png">
+        <div class="fit-caption"><b>A1：</b>近距离变化明显，远距离进入弱信号平台，拟合误差较大时需谨慎使用。</div>
+      </div>
+      <div class="fit-card">
+        <img alt="A2 RSSI 距离拟合" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/04568eb8d8c621437671cc6559d525a0.png">
+        <div class="fit-caption"><b>A2：</b>存在较多波动点，说明单一 RSSI 距离函数仍需结合质量门控。</div>
+      </div>
+      <div class="fit-card">
+        <img alt="A3 RSSI 距离拟合" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/2cfb017a22eed14ae0ac0b6056a33859.png">
+        <div class="fit-caption"><b>A3：</b>拟合曲线较稳定，可作为距离估计中较可靠的输入之一。</div>
+      </div>
+      <div class="fit-card">
+        <img alt="A4 RSSI 距离拟合" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/9dd25ad78ecd96191031375bf836228e.png">
+        <div class="fit-caption"><b>A4：</b>整体呈随距离增大 RSSI 变弱的趋势，远距离分辨率逐渐下降。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>raw 原始帧质量分析</h1>
+      <div class="sub">不是只取平均值，而是判断这批距离点是否值得参与拟合</div>
+    </div>
+    <div class="calib-content">
+      <div class="analysis-images">
+        <div class="analysis-image-card">
+          <img alt="各距离原始帧分布" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/926e09fae1057b3a7974088ae02235c0.png">
+          <b>分布图：看主峰、弱尾巴和疑似双峰</b>
+          <span>同一距离下若 RSSI 集中在稳定主峰，可提取 representative_rssi；若双峰或尾巴明显，则需要谨慎。</span>
+        </div>
+        <div class="analysis-image-card">
+          <img alt="各距离 batch 时间序列" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/7f310b35762084d969e03426abc12bbc.png">
+          <b>时序图：看短时间内是否持续漂移</b>
+          <span>如果一批数据内部持续上升、下降或突然跳变，说明采集过程可能受遮挡、反射或姿态变化影响。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>距离点筛选与质量备注</h1>
+      <div class="sub">保留稳定点，谨慎使用平台区，排除明显异常点</div>
+    </div>
+    <div class="quality-layout">
+      <img alt="各距离质量备注表" src="file:///D:/电脑管家迁移文件/xwechat_files/wxid_5blkk7blikv222_ee86/temp/RWTemp/2026-05/9e20f478899dc29eb19741386f9343c8/087b70da37d10865d65a7124e7a29cee.png">
+      <div class="quality-rules">
+        <h2>筛选逻辑</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">稳定主峰：建议保留</div>
+              <div class="problem-sub">std 较小、主峰明显，代表 RSSI 更可信。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">弱尾巴/双峰：谨慎使用</div>
+              <div class="problem-sub">可能存在反射、遮挡或远距离平台区，不能简单平均。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">0 cm：不参与路径损耗拟合</div>
+              <div class="problem-sub">只用于近距离参考，不符合 log 距离模型。</div>
+            </div>
+          </div>
+        </div>
+        <div class="next-step">这一步的目的不是“美化曲线”，而是防止低质量距离点污染每信标参数。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>从距离函数到几何矛盾</h1>
+      <div class="sub">距离函数提供“可解释的距离候选”，但 RSSI 误差会让多个距离约束互相冲突</div>
+    </div>
+    <div class="split-showcase geo-story-content">
+      <div class="red-explain">
+        <h2>问题是怎么出现的</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">先由 RSSI 换算距离</div>
+              <div class="problem-sub">每个信标使用自己的标定参数，把当前信号强度换算成到 A1-A4 的估算距离。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">距离之间可能互相矛盾</div>
+              <div class="problem-sub">反射、遮挡和天线方向会让某个信标距离偏大或偏小，四个距离不一定能同时成立。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">普通几何会被拉偏</div>
+              <div class="problem-sub">如果所有信标同等参与，异常距离也会强行影响几何候选点，导致结果偏离真实位置。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-panel">
+        <div class="visual-title">几何矛盾示意</div>
+        <div class="logic-chain">
+          <div class="logic-card"><b>当前信号</b><span>接收 A1-A4 的 RSSI</span></div>
+          <div class="logic-card"><b>估算距离</b><span>得到四个到信标的距离</span></div>
+          <div class="logic-card"><b>几何候选</b><span>寻找同时满足距离的位置</span></div>
+        </div>
+        <div class="contradiction-note">
+          示例：A3 与 A4 的实际间距约 80 cm。<br>
+          若估算距离分别为 169 cm 和 11 cm，则距离差为 158 cm，已经大于两信标间距，说明这组距离约束不可能同时满足。
+        </div>
+        <div class="plain-conclusion">
+          因此，距离函数不能直接作为最终定位结果；它更适合作为几何候选和异常距离诊断的输入。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>鲁棒几何：先诊断，再重算</h1>
+      <div class="sub">不是放弃几何定位，而是让异常信标不再主导几何结果</div>
+    </div>
+    <div class="split-showcase geo-story-content">
+      <div class="red-explain">
+        <h2>解决思路</h2>
+        <div class="problem-list">
+          <div class="problem-item">
+            <div class="problem-num">1</div>
+            <div>
+              <div class="problem-main">检查近锚一致性</div>
+              <div class="problem-sub">若某个信标信号最强、估算距离最近，几何候选点不应远离该信标。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">2</div>
+            <div>
+              <div class="problem-main">计算每个信标残差</div>
+              <div class="problem-sub">比较“几何点到信标的实际距离”和“RSSI 换算距离”，找出冲突最大的信标。</div>
+            </div>
+          </div>
+          <div class="problem-item">
+            <div class="problem-num">3</div>
+            <div>
+              <div class="problem-main">对异常信标降权重算</div>
+              <div class="problem-sub">降低冲突信标影响后重新求解；若结果更一致，就采用鲁棒几何候选。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-panel">
+        <div class="visual-title">代码中的鲁棒流程</div>
+        <div class="fix-flow">
+          <div class="fix-node">初始<br>几何候选</div>
+          <div class="fix-arrow">→</div>
+          <div class="fix-node">残差<br>检查</div>
+          <div class="fix-arrow">→</div>
+          <div class="fix-node">异常信标<br>降权</div>
+          <div class="fix-arrow">→</div>
+          <div class="fix-node">重新<br>求解</div>
+        </div>
+        <div class="fix-detail-grid">
+          <div class="fix-detail-card">
+            <b>近距离信标优先保护</b>
+            <span>近锚强约束可以防止结果被远距离异常值拉到另一侧。</span>
+          </div>
+          <div class="fix-detail-card">
+            <b>异常只降权，不直接删除</b>
+            <span>避免因为单帧波动就完全丢失某个信标的信息。</span>
+          </div>
+          <div class="fix-detail-card">
+            <b>保留几何解释性</b>
+            <span>仍能说明结果主要来自哪些信标和距离约束。</span>
+          </div>
+          <div class="fix-detail-card">
+            <b>仍需安全门控</b>
+            <span>鲁棒几何只是候选，最终还要与样本匹配、残差修正和显示滤波融合。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>基于标定样本的残差修正</h1>
+      <div class="sub">用历史标定误差，对当前定位结果进行局部补偿</div>
+    </div>
+    <div class="content residual-content">
+      <div class="residual-panel">
+        <h2><em>残差修正</em>流程图</h2>
+        <div class="residual-stage">
+          <div class="residual-stage-title">标定阶段</div>
+          <div class="residual-flow-row">
+            <div class="residual-flow-node">真实位置<br><b>p<sub>j</sub></b></div>
+            <div class="residual-flow-arrow">→</div>
+            <div class="residual-flow-node">基础定位结果<br><b>q<sub>j</sub></b></div>
+            <div class="residual-flow-arrow">→</div>
+            <div class="residual-flow-node">计算样本残差<br><b>r<sub>j</sub></b></div>
+          </div>
+        </div>
+        <div class="residual-stage">
+          <div class="residual-stage-title">实时定位阶段</div>
+          <div class="residual-flow-row four">
+            <div class="residual-flow-node">当前基础结果<br><b>p<sub>base</sub></b></div>
+            <div class="residual-flow-arrow">→</div>
+            <div class="residual-flow-node">查找相近<br>标定样本</div>
+            <div class="residual-flow-arrow">→</div>
+            <div class="residual-flow-node">残差加权平均<br><b>Δp</b></div>
+            <div class="residual-flow-arrow">→</div>
+            <div class="residual-flow-node">输出修正结果<br><b>p<sub>final</sub></b></div>
+          </div>
+        </div>
+      </div>
+      <div class="residual-panel">
+        <h2><em>核心公式</em>与变量解释</h2>
+        <div class="residual-formula-list">
+          <div class="residual-eq">r<sub>j</sub> = p<sub>j</sub> - q<sub>j</sub></div>
+          <div class="residual-eq">Δp = Σ(w<sub>j</sub> · r<sub>j</sub>) / Σw<sub>j</sub></div>
+          <div class="residual-eq">p<sub>final</sub> = p<sub>base</sub> + Δp</div>
+        </div>
+        <div class="residual-vars">
+          <div class="residual-var"><b>p<sub>j</sub></b>：第 j 个标定点真实位置</div>
+          <div class="residual-var"><b>q<sub>j</sub></b>：基础算法得到的位置</div>
+          <div class="residual-var"><b>r<sub>j</sub></b>：第 j 个标定点残差</div>
+          <div class="residual-var"><b>w<sub>j</sub></b>：相近样本权重</div>
+          <div class="residual-var"><b>p<sub>base</sub></b>：当前基础定位结果</div>
+          <div class="residual-var"><b>Δp</b>：当前补偿量</div>
+          <div class="residual-var"><b>p<sub>final</sub></b>：修正后的定位结果</div>
+        </div>
+      </div>
+    </div>
+    <div class="residual-conclusion">残差修正不是替代几何定位，而是在基础定位结果上补偿局部系统性偏差。</div>
+  </section>
+
+    <section class="slide">
+      <div class="title">
+        <h1>多候选自适应融合</h1>
+        <div class="sub">根据当前数据质量，动态分配不同定位候选的权重</div>
+      </div>
+      <div class="content fusion-orbit-content">
+        <div class="fusion-orbit-card left-top">
+          <h3><b>P<sub>geo</sub></b>：几何候选</h3>
+          <p>来自 RSSI 距离估计与多信标约束。</p>
+          <p><span class="em">C<sub>geo</sub></span>：看几何残差，残差越小，权重越高。</p>
+          <div class="mini-eq">C<sub>geo</sub> ≈ 1 / (1 + 几何残差)</div>
+        </div>
+        <div class="fusion-orbit-card right-top">
+          <h3><b>P<sub>knn</sub></b>：样本候选</h3>
+          <p>来自当前 RSSI 与标定样本的相似匹配。</p>
+          <p><span class="em">C<sub>knn</sub></span>：RSSI 越接近已有样本，权重越高。</p>
+          <div class="mini-eq">C<sub>knn</sub> ≈ 1 / (1 + 样本差异)</div>
+        </div>
+        <div class="fusion-center-formula">
+          <div class="eq-title">最终定位结果</div>
+          <div class="fusion-main-eq">
+            <div class="eq-left">P<sub>final</sub> =</div>
+            <div class="frac">
+              <div>C<sub>geo</sub>P<sub>geo</sub> + C<sub>knn</sub>P<sub>knn</sub> + C<sub>corr</sub>P<sub>corr</sub> + C<sub>wcl</sub>P<sub>wcl</sub></div>
+              <div class="bar"></div>
+              <div>C<sub>geo</sub> + C<sub>knn</sub> + C<sub>corr</sub> + C<sub>wcl</sub></div>
+            </div>
+          </div>
+          <div class="fusion-formula-note"><b>C</b> 表示候选结果的置信度，越可信，对最终定位结果影响越大。</div>
+        </div>
+        <div class="fusion-orbit-card left-bottom">
+          <h3><b>P<sub>corr</sub></b>：修正候选</h3>
+          <p>在基础定位结果上叠加历史偏差补偿。</p>
+          <p><span class="em">C<sub>corr</sub></span>：看样本修正可靠性，相近样本越稳定，补偿越可信。</p>
+          <div class="mini-eq">由样本相似度和修正幅度共同决定</div>
+        </div>
+        <div class="fusion-orbit-card right-bottom">
+          <h3><b>P<sub>wcl</sub></b>：质心候选</h3>
+          <p>根据 RSSI 强弱形成粗略参考位置。</p>
+          <p><span class="em">C<sub>wcl</sub></span>：低置信度兜底，其他候选不稳定时参与。</p>
+          <div class="mini-eq">默认较低，仅作兜底参考</div>
+        </div>
+      </div>
+      <div class="fusion-orbit-conclusion">融合的核心不是平均所有算法，而是先判断候选可信度，再决定最终更相信谁。</div>
+    </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>边界门控、平滑与兜底</h1>
+      <div class="sub">让定位结果既能显示，又不被单帧异常牵着走</div>
+    </div>
+    <div class="content story-content">
+      <div class="protect-grid">
+        <div class="protect-card"><div class="big-no">1</div><h3>边界门控</h3><p>实验区代表样本覆盖范围，不是绝对边界。轻微超出时降低可信度，明显飞点才拒绝，避免框外测试完全失效。</p></div>
+        <div class="protect-card"><div class="big-no">2</div><h3>显示平滑</h3><p>RSSI 会逐帧波动，红点若直接跟随原始结果会抖动明显。平滑处理用于让轨迹更连续，便于观察趋势。</p></div>
+        <div class="protect-card"><div class="big-no">3</div><h3>异常兜底</h3><p>当某一帧解析异常、候选不可信或短时断流时，系统保留低置信参考输出，并在诊断中说明原因。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>最终 RSSI 融合定位流程</h1>
+      <div class="sub">形成可标定、可诊断、可显示的组合式工程定位流程</div>
+    </div>
+    <div class="content story-content">
+      <div class="final-flow-layout">
+        <div class="final-flow-card">
+          <div class="compact-vflow">
+            <div class="compact-vnode">接收四信标 RSSI 数据</div><div class="compact-vdown">↓</div>
+            <div class="compact-vnode">协议解析与有效性检查</div><div class="compact-vdown">↓</div>
+            <div class="compact-vnode">每个信标独立换算距离</div><div class="compact-vdown">↓</div>
+            <div class="compact-vnode">生成几何、样本、修正、质心四类候选</div><div class="compact-vdown">↓</div>
+            <div class="compact-vnode">根据样本密度、近锚一致性和异常诊断分配权重</div><div class="compact-vdown">↓</div>
+            <div class="compact-vnode">输出原始融合点，再经过平滑显示为红点轨迹</div>
+          </div>
+        </div>
+        <div class="final-flow-card">
+          <h2 style="margin:0 0 16px;font-size:29px;color:#172d42;">这一套流程解决什么</h2>
+          <ul class="bullets" style="font-size:22px;line-height:1.55;">
+            <li>近信标区域：利用强信号快速响应</li>
+            <li>已采样区域：提高样本匹配权重</li>
+            <li>未采样区域：保留几何外推能力</li>
+            <li>异常帧：通过门控和诊断避免污染轨迹</li>
+            <li>最终目标：低成本条件下稳定显示位置趋势</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>测试内容总览</h1>
+      <div class="sub">从静态点位和动态轨迹两个角度验证系统可用性</div>
+    </div>
+    <div class="content test-title-content">
+      <div class="test-cards">
+        <div class="test-card"><b>多点位静态定位测试</b><span>在 A1 至 A4 方向选取多个已知点，观察显示均值、波动范围和相邻跳变。</span></div>
+        <div class="test-card"><b>动态轨迹显示测试</b><span>移动目标并记录红点与轨迹变化，验证系统能否展示运动趋势。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>实验环境与信标布设</h1>
+      <div class="sub">四个蓝牙信标构成定位参考区域</div>
+    </div>
+    <div class="content image-side-layout">
+      <div class="big-image-placeholder">【替换图片：实验区域与四信标布设照片】</div>
+      <div class="side-note-box">
+        <h2>测试布置</h2>
+        <ul class="bullets">
+          <li>四个信标布设在实验区域四角</li>
+          <li>上位机读取同一套信标坐标配置</li>
+          <li>目标点沿 A1 到 A4 方向选取</li>
+          <li>每个点静止采集约 10 秒数据</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>静态定位测试结果：近信标区域</h1>
+      <div class="sub">近信标区域 RSSI 特征更明显，定位响应更直观</div>
+    </div>
+    <div class="content image-side-layout with-conclusion">
+      <div class="big-image-placeholder">【替换图片：近信标静态定位截图】</div>
+      <div class="side-note-box">
+        <ul class="bullets">
+          <li>红点显示当前位置估计</li>
+          <li>蓝色轨迹记录历史位置变化</li>
+          <li>靠近信标时，RSSI 差异更明显</li>
+          <li>结果可反映目标的大致区域</li>
+        </ul>
+      </div>
+      <div class="conclusion-strip">近信标区域的定位响应相对明显，但仍存在 RSSI 抖动。</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>多点位测试结果汇总</h1>
+      <div class="sub">通过多个点位观察定位趋势与稳定性</div>
+    </div>
+    <div class="content image-side-layout">
+      <div class="big-image-placeholder">【替换表格：多点位静态测试结果表】<br><span style="font-size:20px;">字段建议：测试点位、真实位置、定位显示区域、轨迹稳定性、主要现象、备注</span></div>
+      <div class="big-image-placeholder">【替换图片：多点位误差或定位分布图】</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>动态轨迹测试结果</h1>
+      <div class="sub">系统能够展示目标运动趋势和轨迹变化</div>
+    </div>
+    <div class="content with-conclusion">
+      <div class="big-image-placeholder" style="height:520px;">【替换图片：动态轨迹截图】<br><span style="font-size:22px;">建议标注：当前位置红点、历史轨迹蓝线、移动方向箭头、信标位置 A1-A4</span></div>
+      <div class="conclusion-strip">动态轨迹主要用于观察运动趋势，不作为高精度轨迹测量结果。</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title">
+      <h1>系统特色与改进方向</h1>
+      <div class="sub">从低成本原型向更稳定的多源融合定位扩展</div>
+    </div>
+    <div class="content summary-columns">
+      <div class="summary-box">
+        <h2>系统特色</h2>
+        <ul class="bullets">
+          <li>低成本 BLE RSSI 方案</li>
+          <li>Python 上位机可视化</li>
+          <li>支持标定采样与原始帧分析</li>
+          <li>支持状态诊断与日志输出</li>
+          <li>融合定位提高显示稳定性</li>
+        </ul>
+      </div>
+      <div class="summary-box">
+        <h2>改进方向</h2>
+        <ul class="bullets">
+          <li>增加标定样本</li>
+          <li>优化信标布设</li>
+          <li>融合 IMU、UWB、视觉或里程计</li>
+          <li>优化滤波和异常判断</li>
+          <li>完善三维定位验证</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="title thanks">
+      <h1>总结与致谢</h1>
+      <div class="sub">感谢各位老师批评指正</div>
+    </div>
+    <div class="content thanks">
+      <p>本课题设计并实现了一套基于 BLE RSSI 的爬墙机器人定位与可视化监控原型系统。</p>
+      <p>系统完成了 RSSI 数据接收、定位估计、轨迹显示、标定采样、原始帧分析和状态诊断等功能。</p>
+      <p>测试结果表明，系统能够实现低成本位置估计与轨迹趋势展示，为后续多源融合定位提供基础。</p>
+      <div class="final-thanks">谢谢！</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

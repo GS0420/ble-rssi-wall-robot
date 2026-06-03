@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>图5-5 静态点位稳定性曲线与误差统计</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5d6778;
+      --line: #d7dde8;
+      --soft: #f5f7fb;
+      --blue: #2458d6;
+      --green: #13875b;
+      --orange: #d97706;
+      --red: #c2410c;
+      --purple: #7c3aed;
+      --cyan: #0891b2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 28px auto 42px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0 auto 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    section {
+      margin-top: 22px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 8px 7px;
+      vertical-align: middle;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    th {
+      background: #eef2f8;
+      font-weight: 700;
+    }
+
+    td:nth-child(1),
+    td:nth-child(9) {
+      text-align: left;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .chart-card {
+      border: 1px solid var(--line);
+      padding: 16px 18px 12px;
+      background: #ffffff;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .figure-title {
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: inherit;
+    }
+
+    .caption-list {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .analysis {
+      border-left: 4px solid var(--blue);
+      padding: 12px 14px;
+      background: var(--soft);
+      font-size: 14px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .meta div {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      background: #ffffff;
+      font-size: 13px;
+    }
+
+    .meta strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    @media (max-width: 900px) {
+      .chart-grid,
+      .meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>图5-5 静态点位稳定性曲线与误差统计</h1>
+    <p class="subtitle">基于论文测试数据包解析生成；统计字段优先采用最近帧数据 CSV 中的 display_x 与 display_z_or_v。</p>
+
+    <section>
+      <h2>表5-1 静态定位测试记录表</h2>
+      <table id="summary-table">
+        <thead>
+          <tr>
+            <th style="width: 9%;">测试点</th>
+            <th style="width: 12%;">真实坐标/cm</th>
+            <th style="width: 14%;">显示均值坐标/cm</th>
+            <th style="width: 10%;">平均误差/cm</th>
+            <th style="width: 10%;">最大误差/cm</th>
+            <th style="width: 10%;">误差标准差/cm</th>
+            <th style="width: 12%;">最大相邻跳变/cm</th>
+            <th style="width: 9%;">稳定性</th>
+            <th style="width: 14%;">现象说明</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">误差计算采用三维欧氏距离：sqrt((x_est-x_true)^2+(y_est-y_true)^2+(z_est-z_true)^2)。本次数据只有平面两轴，故以 display_x 作为 x，以 display_z_or_v 作为 y，z 默认取 0。</p>
+    </section>
+
+    <section class="chart-grid">
+      <div class="chart-card">
+        <div class="figure-title">图5-6 静态测试点平均误差对比图</div>
+        <svg id="bar-chart" viewBox="0 0 560 360" role="img" aria-label="静态测试点平均误差对比图"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="figure-title">显示坐标分布与真实点对比</div>
+        <svg id="scatter-chart" viewBox="0 0 560 360" role="img" aria-label="显示坐标轨迹散点图"></svg>
+      </div>
+
+      <div class="chart-card wide">
+        <div class="figure-title">图5-5 静态点位稳定性曲线</div>
+        <svg id="line-chart" viewBox="0 0 1120 420" role="img" aria-label="五个静态点定位误差随帧序号变化曲线"></svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>图注建议</h2>
+      <ul class="caption-list">
+        <li>图5-5 静态点位稳定性曲线</li>
+        <li>图5-6 静态测试点误差对比图</li>
+        <li>若论文版面需要合并，可统一命名为：图5-5 静态点位稳定性曲线与误差对比。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>可用于论文第五章的简短分析文字</h2>
+      <div class="analysis" id="paper-text"></div>
+      <div class="meta">
+        <div><strong>数据来源</strong>最近帧数据 CSV</div>
+        <div><strong>统计字段</strong>display_x、display_z_or_v</div>
+        <div><strong>备用字段情况</strong>未使用备用字段</div>
+        <div><strong>稳定性规则</strong>误差标准差与相邻帧跳变共同判断</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tests = [
+      {
+        name: "A1",
+        label: "A1 附近",
+        truePos: [0, 0, 0],
+        points: [
+          [2.64, 0.58, 0],
+          [2.64, 0.58, 0],
+          [2.64, 0.58, 0],
+          [2.64, 0.58, 0],
+          [2.64, 0.58, 0],
+          [2.64, 0.58, 0]
+        ]
+      },
+      {
+        name: "20",
+        label: "20 点",
+        truePos: [20, 20, 0],
+        points: [
+          [23.82, 17.40, 0],
+          [23.39, 17.53, 0],
+          [22.90, 17.81, 0],
+          [22.38, 18.18, 0],
+          [22.00, 18.45, 0],
+          [21.80, 18.60, 0]
+        ]
+      },
+      {
+        name: "40",
+        label: "40 点",
+        truePos: [40, 40, 0],
+        points: [
+          [42.28, 39.41, 0],
+          [42.28, 39.41, 0],
+          [42.28, 39.41, 0],
+          [42.28, 39.41, 0],
+          [42.28, 39.41, 0],
+          [42.28, 39.41, 0]
+        ]
+      },
+      {
+        name: "60",
+        label: "60 点",
+        truePos: [60, 60, 0],
+        points: [
+          [63.33, 57.01, 0],
+          [63.32, 57.00, 0],
+          [63.32, 56.99, 0],
+          [63.32, 56.99, 0],
+          [63.32, 56.99, 0],
+          [63.32, 56.99, 0]
+        ]
+      },
+      {
+        name: "A4",
+        label: "A4 附近",
+        truePos: [80, 80, 0],
+        points: [
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0],
+          [83.89, 78.15, 0]
+        ]
+      }
+    ];
+
+    const colors = ["#2458d6", "#13875b", "#d97706", "#7c3aed", "#c2410c"];
+
+    function dist(a, b) {
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+
+    function mean(values) {
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function std(values) {
+      const avg = mean(values);
+      return Math.sqrt(mean(values.map(value => (value - avg) ** 2)));
+    }
+
+    function fmt(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function summarize(test) {
+      const errors = test.points.map(point => dist(point, test.truePos));
+      const jumps = test.points.slice(1).map((point, index) => dist(point, test.points[index]));
+      const meanPoint = [
+        mean(test.points.map(point => point[0])),
+        mean(test.points.map(point => point[1])),
+        mean(test.points.map(point => point[2]))
+      ];
+      const errorStd = std(errors);
+      const maxJump = jumps.length ? Math.max(...jumps) : 0;
+      const stable = errorStd <= 1.0 && maxJump <= 3.0;
+      const mild = errorStd <= 2.5 && maxJump <= 8.0;
+      return {
+        ...test,
+        errors,
+        jumps,
+        meanPoint,
+        meanError: mean(errors),
+        maxError: Math.max(...errors),
+        minError: Math.min(...errors),
+        errorStd,
+        maxJump,
+        stability: stable ? "较稳定" : (mild ? "轻微波动" : "存在波动")
+      };
+    }
+
+    const summaries = tests.map(summarize);
+
+    function phenomenon(item) {
+      if (item.name === "A1") {
+        return "靠近 A1 信标，显示点集中，误差较小。";
+      }
+      if (item.name === "20") {
+        return "20 点显示稳定，但均值相对真实点有偏移。";
+      }
+      if (item.name === "40") {
+        return "中心点误差较小，显示点较集中。";
+      }
+      if (item.name === "60") {
+        return "60 点整体稳定，存在约数厘米偏差。";
+      }
+      return "靠近 A4 信标，显示点集中，误差较小。";
+    }
+
+    const tbody = document.querySelector("#summary-table tbody");
+    summaries.forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.label}</td>
+        <td>(${fmt(item.truePos[0])}, ${fmt(item.truePos[1])}, ${fmt(item.truePos[2])})</td>
+        <td>(${fmt(item.meanPoint[0])}, ${fmt(item.meanPoint[1])}, ${fmt(item.meanPoint[2])})</td>
+        <td>${fmt(item.meanError)}</td>
+        <td>${fmt(item.maxError)}</td>
+        <td>${fmt(item.errorStd)}</td>
+        <td>${fmt(item.maxJump)}</td>
+        <td>${item.stability}</td>
+        <td>${phenomenon(item)}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    function svgNode(svg, name, attrs = {}, text = "") {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text) node.textContent = text;
+      svg.appendChild(node);
+      return node;
+    }
+
+    function drawAxes(svg, box, xLabel, yLabel, yTicks, yMax, xTickLabels) {
+      svgNode(svg, "rect", { x: box.x, y: box.y, width: box.w, height: box.h, fill: "#ffffff" });
+      yTicks.forEach(value => {
+        const y = box.y + box.h - (value / yMax) * box.h;
+        svgNode(svg, "line", { x1: box.x, y1: y, x2: box.x + box.w, y2: y, stroke: "#e5e7eb", "stroke-width": 1 });
+        svgNode(svg, "text", { x: box.x - 10, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#374151" }, value.toString());
+      });
+      svgNode(svg, "line", { x1: box.x, y1: box.y + box.h, x2: box.x + box.w, y2: box.y + box.h, stroke: "#111827", "stroke-width": 1.5 });
+      svgNode(svg, "line", { x1: box.x, y1: box.y, x2: box.x, y2: box.y + box.h, stroke: "#111827", "stroke-width": 1.5 });
+      if (xTickLabels) {
+        xTickLabels.forEach((label, index) => {
+          const x = box.x + (index + 0.5) * (box.w / xTickLabels.length);
+          svgNode(svg, "text", { x, y: box.y + box.h + 24, "text-anchor": "middle", "font-size": 12, fill: "#374151" }, label);
+        });
+      }
+      svgNode(svg, "text", { x: box.x + box.w / 2, y: box.y + box.h + 48, "text-anchor": "middle", "font-size": 13, fill: "#111827" }, xLabel);
+      svgNode(svg, "text", { x: 18, y: box.y + box.h / 2, "text-anchor": "middle", "font-size": 13, fill: "#111827", transform: `rotate(-90 18 ${box.y + box.h / 2})` }, yLabel);
+    }
+
+    function drawBarChart() {
+      const svg = document.getElementById("bar-chart");
+      const box = { x: 62, y: 34, w: 462, h: 250 };
+      const yMax = Math.ceil((Math.max(...summaries.map(item => item.meanError)) + 2) / 5) * 5;
+      const ticks = Array.from({ length: Math.floor(yMax / 5) + 1 }, (_, index) => index * 5);
+      drawAxes(svg, box, "测试点", "平均误差 / cm", ticks, yMax, summaries.map(item => item.name));
+      const band = box.w / summaries.length;
+      summaries.forEach((item, index) => {
+        const barW = band * 0.55;
+        const x = box.x + index * band + (band - barW) / 2;
+        const h = (item.meanError / yMax) * box.h;
+        const y = box.y + box.h - h;
+        svgNode(svg, "rect", { x, y, width: barW, height: h, fill: colors[index], rx: 3 });
+        svgNode(svg, "text", { x: x + barW / 2, y: y - 7, "text-anchor": "middle", "font-size": 12, fill: "#111827" }, fmt(item.meanError));
+      });
+    }
+
+    function drawLineChart() {
+      const svg = document.getElementById("line-chart");
+      const box = { x: 70, y: 34, w: 990, h: 300 };
+      const maxFrames = Math.max(...summaries.map(item => item.errors.length));
+      const yMax = Math.ceil((Math.max(...summaries.flatMap(item => item.errors)) + 2) / 5) * 5;
+      const ticks = Array.from({ length: Math.floor(yMax / 5) + 1 }, (_, index) => index * 5);
+      drawAxes(svg, box, "帧序号", "定位误差 / cm", ticks, yMax, Array.from({ length: maxFrames }, (_, index) => (index + 1).toString()));
+      const xScale = index => box.x + index * (box.w / (maxFrames - 1));
+      const yScale = value => box.y + box.h - (value / yMax) * box.h;
+      summaries.forEach((item, index) => {
+        const path = item.errors.map((value, pointIndex) => `${pointIndex === 0 ? "M" : "L"} ${xScale(pointIndex)} ${yScale(value)}`).join(" ");
+        svgNode(svg, "path", { d: path, fill: "none", stroke: colors[index], "stroke-width": 2.4 });
+        item.errors.forEach((value, pointIndex) => {
+          svgNode(svg, "circle", { cx: xScale(pointIndex), cy: yScale(value), r: 3.6, fill: "#ffffff", stroke: colors[index], "stroke-width": 1.6 });
+        });
+      });
+      summaries.forEach((item, index) => {
+        const x = box.x + 12 + index * 116;
+        const y = box.y + 16;
+        svgNode(svg, "line", { x1: x, y1: y, x2: x + 22, y2: y, stroke: colors[index], "stroke-width": 2.4 });
+        svgNode(svg, "text", { x: x + 28, y: y + 4, "font-size": 12, fill: "#111827" }, item.name);
+      });
+    }
+
+    function drawScatterChart() {
+      const svg = document.getElementById("scatter-chart");
+      const box = { x: 62, y: 34, w: 462, h: 250 };
+      const maxAxis = 90;
+      const ticks = [0, 20, 40, 60, 80];
+      ticks.forEach(value => {
+        const x = box.x + (value / maxAxis) * box.w;
+        const y = box.y + box.h - (value / maxAxis) * box.h;
+        svgNode(svg, "line", { x1: x, y1: box.y, x2: x, y2: box.y + box.h, stroke: "#eef2f7", "stroke-width": 1 });
+        svgNode(svg, "line", { x1: box.x, y1: y, x2: box.x + box.w, y2: y, stroke: "#eef2f7", "stroke-width": 1 });
+        svgNode(svg, "text", { x, y: box.y + box.h + 22, "text-anchor": "middle", "font-size": 12, fill: "#374151" }, value.toString());
+        svgNode(svg, "text", { x: box.x - 10, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#374151" }, value.toString());
+      });
+      svgNode(svg, "line", { x1: box.x, y1: box.y + box.h, x2: box.x + box.w, y2: box.y + box.h, stroke: "#111827", "stroke-width": 1.5 });
+      svgNode(svg, "line", { x1: box.x, y1: box.y, x2: box.x, y2: box.y + box.h, stroke: "#111827", "stroke-width": 1.5 });
+      svgNode(svg, "text", { x: box.x + box.w / 2, y: box.y + box.h + 48, "text-anchor": "middle", "font-size": 13, fill: "#111827" }, "X / cm");
+      svgNode(svg, "text", { x: 18, y: box.y + box.h / 2, "text-anchor": "middle", "font-size": 13, fill: "#111827", transform: `rotate(-90 18 ${box.y + box.h / 2})` }, "平面第二坐标 / cm");
+      const sx = value => box.x + (value / maxAxis) * box.w;
+      const sy = value => box.y + box.h - (value / maxAxis) * box.h;
+      summaries.forEach((item, index) => {
+        item.points.forEach(point => {
+          svgNode(svg, "circle", { cx: sx(point[0]), cy: sy(point[1]), r: 3.0, fill: colors[index], opacity: 0.45 });
+        });
+        svgNode(svg, "path", { d: `M ${sx(item.truePos[0]) - 6} ${sy(item.truePos[1])} L ${sx(item.truePos[0]) + 6} ${sy(item.truePos[1])} M ${sx(item.truePos[0])} ${sy(item.truePos[1]) - 6} L ${sx(item.truePos[0])} ${sy(item.truePos[1]) + 6}`, stroke: colors[index], "stroke-width": 2.2 });
+        svgNode(svg, "circle", { cx: sx(item.meanPoint[0]), cy: sy(item.meanPoint[1]), r: 5, fill: "#ffffff", stroke: colors[index], "stroke-width": 2 });
+        svgNode(svg, "text", { x: sx(item.meanPoint[0]) + 8, y: sy(item.meanPoint[1]) - 7, "font-size": 12, fill: colors[index] }, item.name);
+      });
+      svgNode(svg, "text", { x: box.x + 8, y: box.y + 18, "font-size": 12, fill: "#374151" }, "十字：真实点；圆点：显示帧；空心圆：显示均值");
+    }
+
+    drawBarChart();
+    drawLineChart();
+    drawScatterChart();
+
+    const best = summaries.reduce((a, b) => a.meanError < b.meanError ? a : b);
+    const worst = summaries.reduce((a, b) => a.meanError > b.meanError ? a : b);
+    document.getElementById("paper-text").innerHTML =
+      `本测试沿 A1 至 A4 方向选取 A1、20、40、60 和 A4 五个静态点，在每个点静止采集约 10 秒最近帧数据，` +
+      `并以最终显示坐标作为统计对象。结果显示，各测试点的显示点在短时间窗口内整体较集中，最大相邻帧跳变均较小，` +
+      `其中 ${best.label} 的平均误差较小，为 ${fmt(best.meanError)} cm；${worst.label} 的平均误差相对较大，为 ${fmt(worst.meanError)} cm。` +
+      `靠近信标的区域通常更容易被系统识别，中间或过渡区域可能受到多个信标 RSSI 特征接近、多径反射和信号波动影响而产生偏差。` +
+      `该结果说明系统能够完成静态点位显示和稳定性分析，但 BLE RSSI 定位仍存在一定波动，后续仍需结合更多样本和多源信息进一步优化。`;
+  </script>
+</body>
+</html>

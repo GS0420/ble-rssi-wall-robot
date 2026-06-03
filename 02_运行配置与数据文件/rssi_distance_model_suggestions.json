@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-05-21 06:19:56",
+  "source_csv": "D:\\文件\\毕设\\代码\\codex\\24_ATK_MW579_三信标连续扫描状态机协议版\\04_Python上位机界面V1\\rssi_distance_calibration.csv",
+  "model": "RSSI = rssi_at_1m - 10 * path_loss_n * log10(distance_m)",
+  "fit_source": "aggregated_distance_points",
+  "anchors": {
+    "A1": {
+      "status": "ok",
+      "usability": "可用",
+      "rssi_at_1m": -78.219,
+      "path_loss_n": 2.71,
+      "fit_rmse": 1.639,
+      "used_distances": [
+        5.0,
+        10.0,
+        20.0,
+        40.0,
+        60.0,
+        80.0,
+        100.0,
+        120.0
+      ],
+      "aggregate_point_count": 8,
+      "source_batch_count": 14,
+      "source_frame_count": 420
+    },
+    "A2": {
+      "status": "not_enough_points",
+      "aggregate_point_count": 0,
+      "source_batch_count": 0,
+      "source_frame_count": 0,
+      "used_distances": []
+    },
+    "A3": {
+      "status": "not_enough_points",
+      "aggregate_point_count": 0,
+      "source_batch_count": 0,
+      "source_frame_count": 0,
+      "used_distances": []
+    },
+    "A4": {
+      "status": "not_enough_points",
+      "aggregate_point_count": 0,
+      "source_batch_count": 0,
+      "source_frame_count": 0,
+      "used_distances": []
+    }
+  }
+}

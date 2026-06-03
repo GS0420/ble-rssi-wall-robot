@@ -1,0 +1,26 @@
+=== Experiment Summary ===
+Generated at: 2026-05-21 01:28:06
+Total frames: 103
+Valid position frames: 103
+Average scan duration: 906.0 ms
+Average localization quality: 36.3
+Insufficient localization frames: 0
+Track jump splits: 0
+Track points: 49
+Locator: fusion_rssi
+Calibration samples: 60
+Calibration points: 9
+Correction samples: 0
+A1: GOOD=98, WEAK=5, LOST=0, MISS=0, avg_rssi=-74.8, std=5.3, n=103
+A2: GOOD=103, WEAK=0, LOST=0, MISS=0, avg_rssi=-66.0, std=1.1, n=103
+A3: GOOD=102, WEAK=1, LOST=0, MISS=0, avg_rssi=-81.3, std=4.9, n=103
+A4: GOOD=103, WEAK=0, LOST=0, MISS=0, avg_rssi=-67.3, std=0.6, n=103
+Recent non-protocol serial lines:
+  DBG,STAGE,ROUND=2114,STEP=BEGIN,MS=3441472,TX_TO=0
+  DBG,STAGE,ROUND=2114,STEP=AFTER_FLUSH,MS=3441556,TX_TO=0
+  DBG,STAGE,ROUND=2114,STEP=AFTER_SEND_SCAN,MS=3441562,TX_TO=0
+  DBG,STAGE,ROUND=2114,STEP=AFTER_READ,MS=3442473,TX_TO=0
+  DBG,STAGE,ROUND=2114,STEP=AFTER_PARSE,MS=3442479,TX_TO=0
+  DBG,ROUND=2114,RAW=385,FIND=9,MISS=0/0/0/0
+  DBG,STAGE,ROUND=2114,STEP=AFTER_PRINT,MS=3442505,TX_TO=0
+  DBG,HEARTBEAT,MS=3442508,ROUND=2115,STATE=AFTER_PRINT,TX_TO=0
